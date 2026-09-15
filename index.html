@@ -471,7 +471,7 @@ function App(){
   const sKey=(tid)=>`${year}-${mi}-${tid}`;
   const getSt=(tid)=>{
     const r=statuses[sKey(tid)]||{};
-    return{ownerStatus:r.owner_status||'',reviewerStatus:r.reviewer_status||'',completionDate:r.completion_date||'',adjustedDeadline:r.adjusted_deadline??null,notes:r.notes||''};
+    return{ownerStatus:r.owner_status||'',reviewerStatus:r.reviewer_status||'',completionDate:r.completion_date||'',adjustedDeadline:r.adjusted_deadline??null,notes:r.notes||'',ownerName:r.owner_snapshot||null,reviewerName:r.reviewer_snapshot||null};
   };
   const patch=useCallback(async(tid,p)=>{
     const k=sKey(tid);
@@ -482,15 +482,20 @@ function App(){
     if('completionDate'  in p) merged.completion_date   =p.completionDate;
     if('adjustedDeadline'in p) merged.adjusted_deadline =p.adjustedDeadline;
     if('notes'           in p) merged.notes             =p.notes;
-    setStatuses(prev=>({...prev,[k]:merged}));
     const dbP={};
     if('ownerStatus'     in p) dbP.owner_status      =p.ownerStatus;
     if('reviewerStatus'  in p) dbP.reviewer_status   =p.reviewerStatus;
     if('completionDate'  in p) dbP.completion_date   =p.completionDate||null;
     if('adjustedDeadline'in p) dbP.adjusted_deadline =p.adjustedDeadline;
     if('notes'           in p) dbP.notes             =p.notes;
+    // Lock in WHO currently owns/reviews this task the first time this month's row is touched,
+    // so later reassignments in Settings don't rewrite history for past months.
+    const curTask=tasks.find(x=>x.id===tid);
+    if(curTask && !ex.owner_snapshot){ merged.owner_snapshot=curTask.owner; dbP.owner_snapshot=curTask.owner; }
+    if(curTask && !ex.reviewer_snapshot){ merged.reviewer_snapshot=curTask.reviewer; dbP.reviewer_snapshot=curTask.reviewer; }
+    setStatuses(prev=>({...prev,[k]:merged}));
     await sbPatchStatus(year,mi,tid,dbP);
-  },[statuses,year,mi]);
+  },[statuses,year,mi,tasks]);
 
   // ── Deadline month (deadlines fall in NEXT month after closing) ──────────────
   const dlMi   = mi===11 ? 0 : mi+1;
@@ -524,7 +529,7 @@ function App(){
     const hdrs=["#","Task","Category","Owner","Reviewer","Base Deadline","Effective Deadline","Owner Status","Reviewer Status","Completion Date","Notes"];
     const rows=tasks.map((t,i)=>{
       const st=getSt(t.id);const eff=effD(t);
-      return[i+1,t.name,t.category,t.owner,t.reviewer,ord(t.deadlineDay),`${DOWS[new Date(dlYear,dlMi,eff).getDay()]} ${ord(eff)} ${MONTHS[dlMi]}`,st.ownerStatus||'Not Started',st.reviewerStatus||'Not Started',st.completionDate||'',st.notes||''];
+      return[i+1,t.name,t.category,st.ownerName||t.owner,st.reviewerName||t.reviewer,ord(t.deadlineDay),`${DOWS[new Date(dlYear,dlMi,eff).getDay()]} ${ord(eff)} ${MONTHS[dlMi]}`,st.ownerStatus||'Not Started',st.reviewerStatus||'Not Started',st.completionDate||'',st.notes||''];
     });
     const ws=XLSX.utils.aoa_to_sheet([[`MarineTeknik Monthly Close — ${mName} ${year} (Deadlines in ${MONTHS[dlMi]} ${dlYear})`],[],[`Generated: ${new Date().toLocaleString()}`],[],hdrs,...rows]);
     ws['!cols']=[{wch:4},{wch:52},{wch:22},{wch:24},{wch:24},{wch:14},{wch:26},{wch:14},{wch:14},{wch:16},{wch:40}];
@@ -552,7 +557,7 @@ function App(){
 
   if(!ready) return(
     <div style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",minHeight:"100vh",gap:20,background:"#0f172a"}}>
-      <span style={{fontSize:40}}>⚓</span>
+      <img src="assets/icon-512.png" alt="MarineTeknik" style={{height:40}} onError={e=>{e.target.outerHTML='<span style="font-size:40px">⚓</span>';}}/>
       <div className="spinner"/>
       <div style={{color:"#94a3b8",fontSize:14}}>Connecting to Supabase…</div>
     </div>
@@ -564,7 +569,7 @@ function App(){
       {/* HEADER */}
       <div style={S.hdr}>
         <div style={{display:"flex",alignItems:"center",gap:10,flexShrink:0}}>
-          <span style={{fontSize:24}}>⚓</span>
+          <img src="assets/icon-512.png" alt="MarineTeknik" style={{height:28,width:28,objectFit:"contain"}} onError={e=>{e.target.outerHTML='<span style="font-size:24px">⚓</span>';}}/>
           <div>
             <div style={{fontWeight:800,fontSize:16,letterSpacing:"-0.5px"}}>MarineTeknik</div>
             <div style={{fontSize:10,color:"#94a3b8",textTransform:"uppercase",letterSpacing:"0.5px"}}>Monthly Close Tracker</div>
@@ -580,7 +585,7 @@ function App(){
           <span style={{fontSize:11,fontWeight:700,color:syncing?"#f59e0b":"#10b981"}}>{syncLabel}</span>
         </div>
         <button
-          onClick={()=>{sessionStorage.removeItem('mt_auth');window.location.reload();}}
+          onClick={async()=>{await window.supabaseClient.auth.signOut();window.location.reload();}}
           style={{padding:"5px 14px",borderRadius:6,border:"1px solid rgba(255,255,255,0.2)",background:"transparent",color:"rgba(255,255,255,0.6)",fontSize:12,fontWeight:600,cursor:"pointer",display:"flex",alignItems:"center",gap:5}}
           title="Sign out">
           ⎋ Sign Out
@@ -729,7 +734,7 @@ function ChecklistView({tasks,getSt,patch,effD,team,cats,dlYear,dlMi,isCur,today
                       {wasLate&&<span style={{marginLeft:8,fontSize:10,fontWeight:700,color:"#ea580c",background:"#fff7ed",border:"1px solid #fed7aa",borderRadius:4,padding:"1px 5px",textDecoration:"none",display:"inline-block"}}>LATE</span>}
                     </div>
                     <div style={{display:"flex",alignItems:"center",gap:8,marginTop:3,flexWrap:"wrap"}}>
-                      <span style={{padding:"2px 7px",borderRadius:4,fontSize:11,fontWeight:700,color:"#fff",background:tcol(task.owner,team),flexShrink:0}}>{ini(task.owner,team)}</span>
+                      <span title={st.ownerName&&st.ownerName!==task.owner?`Owned by ${st.ownerName} this month (currently ${task.owner})`:undefined} style={{padding:"2px 7px",borderRadius:4,fontSize:11,fontWeight:700,color:"#fff",background:tcol(st.ownerName||task.owner,team),flexShrink:0}}>{ini(st.ownerName||task.owner,team)}</span>
                       {st.notes&&<span title={st.notes} style={{fontSize:11,cursor:"help"}}>📝</span>}
                     </div>
                   </div>
@@ -1139,7 +1144,7 @@ function LateSummary({tasks,statuses,year,mi,dlYear,dlMi,holidays,team,cats}){
               <td style={{padding:"10px 12px",fontSize:13,fontWeight:600,color:"#1e293b",maxWidth:260,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{t.name}</td>
               <td style={{padding:"10px 12px"}}><span style={{padding:"2px 7px",borderRadius:4,fontSize:10,fontWeight:700,color:"#fff",background:cc(t.category,cats),whiteSpace:"nowrap"}}>{t.category}</span></td>
               <td style={{padding:"10px 12px"}}>
-                <span style={{padding:"2px 7px",borderRadius:4,fontSize:11,fontWeight:700,color:"#fff",background:tcol(t.owner,team),whiteSpace:"nowrap"}}>{ini(t.owner,team)}</span>
+                <span style={{padding:"2px 7px",borderRadius:4,fontSize:11,fontWeight:700,color:"#fff",background:tcol(t.s.owner_snapshot||t.owner,team),whiteSpace:"nowrap"}}>{ini(t.s.owner_snapshot||t.owner,team)}</span>
               </td>
               <td style={{padding:"10px 12px",fontSize:12,color:"#374151",whiteSpace:"nowrap"}}>{ord(t.eff)} {MONTHS[dlMi].slice(0,3)}</td>
               <td style={{padding:"10px 12px",fontSize:12,color:"#374151",whiteSpace:"nowrap"}}>{t.completedDate}</td>

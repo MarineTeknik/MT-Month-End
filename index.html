@@ -369,7 +369,7 @@ async function sbLoadAllStatuses(year){
 async function sbPatchStatus(year,mi,taskId,patch){
   const payload={year,month:mi,task_id:taskId,updated_at:new Date().toISOString(),...patch};
   const {error}=await db.from('mt_statuses').upsert(payload,{onConflict:'year,month,task_id'});
-  if(error) console.error('sbPatchStatus failed:',error);
+  if(error){ console.error('sbPatchStatus failed:',error); throw error; }
 }
 
 // ── APP ───────────────────────────────────────────────────────────────────────
@@ -500,7 +500,9 @@ function App(){
       if(curTask && !ex.reviewer_snapshot){ merged.reviewer_snapshot=curTask.reviewer; dbP.reviewer_snapshot=curTask.reviewer; }
       return {...prev,[k]:merged};
     });
-    await sbPatchStatus(year,mi,tid,dbP);
+    await sbPatchStatus(year,mi,tid,dbP).catch(err=>{
+      showToast(`Save failed — your last change was NOT stored (${err.message||'unknown error'})`,'error');
+    });
   },[year,mi,tasks]);
 
   // ── Deadline month (deadlines fall in NEXT month after closing) ──────────────

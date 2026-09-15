@@ -40,7 +40,7 @@
 <!-- LOGIN -->
 <div id="login-screen" style="display:none;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;background-color:#072a4a;background-image:linear-gradient(120deg, rgba(4,20,38,0.78) 0%, rgba(7,42,74,0.72) 45%, rgba(7,42,74,0.55) 100%), url('assets/login-hero.jpg');background-size:cover;background-position:center;font-family:'DM Sans',sans-serif;padding:20px;">
   <div style="background:rgba(255,255,255,0.97);backdrop-filter:blur(6px);border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,0.35);padding:40px 36px;width:400px;max-width:100%;text-align:center;">
-    <img src="assets/icon-512.png" alt="MarineTeknik" style="height:76px;margin:0 auto 18px;display:block;" onerror="this.style.display='none';"/>
+    <img src="assets/logo.png" alt="MarineTeknik" style="height:76px;margin:0 auto 18px;display:block;" onerror="this.style.display='none';"/>
     <div style="font-size:20px;font-weight:800;color:#072a4a;margin-bottom:4px;">Monthly Closing</div>
     <div style="font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:1px;margin-bottom:28px;">Finance Team Access</div>
 
@@ -75,7 +75,7 @@
 <!-- SET PASSWORD (invite / recovery) -->
 <div id="setpwd-screen" style="display:none;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;background-color:#072a4a;background-image:linear-gradient(120deg, rgba(4,20,38,0.78) 0%, rgba(7,42,74,0.72) 45%, rgba(7,42,74,0.55) 100%), url('assets/login-hero.jpg');background-size:cover;background-position:center;font-family:'DM Sans',sans-serif;padding:20px;">
   <div style="background:rgba(255,255,255,0.97);backdrop-filter:blur(6px);border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,0.35);padding:40px 36px;width:400px;max-width:100%;text-align:center;">
-    <img src="assets/icon-512.png" alt="MarineTeknik" style="height:76px;margin:0 auto 18px;display:block;" onerror="this.style.display='none';"/>
+    <img src="assets/logo.png" alt="MarineTeknik" style="height:76px;margin:0 auto 18px;display:block;" onerror="this.style.display='none';"/>
     <div style="font-size:20px;font-weight:800;color:#072a4a;margin-bottom:4px;">Monthly Closing</div>
     <div style="font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:1px;margin-bottom:28px;">Set Your Password</div>
 
@@ -367,10 +367,9 @@ async function sbLoadAllStatuses(year){
   return out;
 }
 async function sbPatchStatus(year,mi,taskId,patch){
-  const {data:ex}=await db.from('mt_statuses').select('id').eq('year',year).eq('month',mi).eq('task_id',taskId).maybeSingle();
   const payload={year,month:mi,task_id:taskId,updated_at:new Date().toISOString(),...patch};
-  if(ex){await db.from('mt_statuses').update(payload).eq('id',ex.id);}
-  else  {await db.from('mt_statuses').insert(payload);}
+  const {error}=await db.from('mt_statuses').upsert(payload,{onConflict:'year,month,task_id'});
+  if(error) console.error('sbPatchStatus failed:',error);
 }
 
 // ── APP ───────────────────────────────────────────────────────────────────────
@@ -476,27 +475,33 @@ function App(){
   };
   const patch=useCallback(async(tid,p)=>{
     const k=sKey(tid);
-    const ex=statuses[k]||{year,month:mi,task_id:tid};
-    const merged={...ex};
-    if('ownerStatus'     in p) merged.owner_status      =p.ownerStatus;
-    if('reviewerStatus'  in p) merged.reviewer_status   =p.reviewerStatus;
-    if('completionDate'  in p) merged.completion_date   =p.completionDate;
-    if('adjustedDeadline'in p) merged.adjusted_deadline =p.adjustedDeadline;
-    if('notes'           in p) merged.notes             =p.notes;
-    const dbP={};
-    if('ownerStatus'     in p) dbP.owner_status      =p.ownerStatus;
-    if('reviewerStatus'  in p) dbP.reviewer_status   =p.reviewerStatus;
-    if('completionDate'  in p) dbP.completion_date   =p.completionDate||null;
-    if('adjustedDeadline'in p) dbP.adjusted_deadline =p.adjustedDeadline;
-    if('notes'           in p) dbP.notes             =p.notes;
-    // Lock in WHO currently owns/reviews this task the first time this month's row is touched,
-    // so later reassignments in Settings don't rewrite history for past months.
-    const curTask=tasks.find(x=>x.id===tid);
-    if(curTask && !ex.owner_snapshot){ merged.owner_snapshot=curTask.owner; dbP.owner_snapshot=curTask.owner; }
-    if(curTask && !ex.reviewer_snapshot){ merged.reviewer_snapshot=curTask.reviewer; dbP.reviewer_snapshot=curTask.reviewer; }
-    setStatuses(prev=>({...prev,[k]:merged}));
+    let dbP={};
+    // Build the merge inside the functional updater so it always reads the TRUE latest
+    // state, even if two fields are changed back-to-back before React re-renders —
+    // otherwise the second change can silently overwrite the first in the UI.
+    setStatuses(prev=>{
+      const ex=prev[k]||{year,month:mi,task_id:tid};
+      const merged={...ex};
+      if('ownerStatus'     in p) merged.owner_status      =p.ownerStatus;
+      if('reviewerStatus'  in p) merged.reviewer_status   =p.reviewerStatus;
+      if('completionDate'  in p) merged.completion_date   =p.completionDate;
+      if('adjustedDeadline'in p) merged.adjusted_deadline =p.adjustedDeadline;
+      if('notes'           in p) merged.notes             =p.notes;
+      dbP={};
+      if('ownerStatus'     in p) dbP.owner_status      =p.ownerStatus;
+      if('reviewerStatus'  in p) dbP.reviewer_status   =p.reviewerStatus;
+      if('completionDate'  in p) dbP.completion_date   =p.completionDate||null;
+      if('adjustedDeadline'in p) dbP.adjusted_deadline =p.adjustedDeadline;
+      if('notes'           in p) dbP.notes             =p.notes;
+      // Lock in WHO currently owns/reviews this task the first time this month's row is touched,
+      // so later reassignments in Settings don't rewrite history for past months.
+      const curTask=tasks.find(x=>x.id===tid);
+      if(curTask && !ex.owner_snapshot){ merged.owner_snapshot=curTask.owner; dbP.owner_snapshot=curTask.owner; }
+      if(curTask && !ex.reviewer_snapshot){ merged.reviewer_snapshot=curTask.reviewer; dbP.reviewer_snapshot=curTask.reviewer; }
+      return {...prev,[k]:merged};
+    });
     await sbPatchStatus(year,mi,tid,dbP);
-  },[statuses,year,mi,tasks]);
+  },[year,mi,tasks]);
 
   // ── Deadline month (deadlines fall in NEXT month after closing) ──────────────
   const dlMi   = mi===11 ? 0 : mi+1;
@@ -558,7 +563,7 @@ function App(){
 
   if(!ready) return(
     <div style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",minHeight:"100vh",gap:20,background:"#0f172a"}}>
-      {logoErr?<span style={{fontSize:40}}>⚓</span>:<img src="assets/icon-512.png" alt="MarineTeknik" style={{height:40}} onError={()=>setLogoErr(true)}/>}
+      {logoErr?<span style={{fontSize:40}}>⚓</span>:<img src="assets/logo.png" alt="MarineTeknik" style={{height:40}} onError={()=>setLogoErr(true)}/>}
       <div className="spinner"/>
       <div style={{color:"#94a3b8",fontSize:14}}>Connecting to Supabase…</div>
     </div>
@@ -570,7 +575,7 @@ function App(){
       {/* HEADER */}
       <div style={S.hdr}>
         <div style={{display:"flex",alignItems:"center",gap:10,flexShrink:0}}>
-          {logoErr?<span style={{fontSize:24}}>⚓</span>:<img src="assets/icon-512.png" alt="MarineTeknik" style={{height:28,width:28,objectFit:"contain"}} onError={()=>setLogoErr(true)}/>}
+          {logoErr?<span style={{fontSize:24}}>⚓</span>:<img src="assets/logo.png" alt="MarineTeknik" style={{height:28,width:28,objectFit:"contain"}} onError={()=>setLogoErr(true)}/>}
           <div>
             <div style={{fontWeight:800,fontSize:16,letterSpacing:"-0.5px"}}>MarineTeknik</div>
             <div style={{fontSize:10,color:"#94a3b8",textTransform:"uppercase",letterSpacing:"0.5px"}}>Monthly Close Tracker</div>
@@ -748,13 +753,12 @@ function ChecklistView({tasks,getSt,patch,effD,team,cats,dlYear,dlMi,isCur,today
                   <div style={{display:"flex",flexDirection:"column",gap:2,flexShrink:0}}>
                     <span style={{fontSize:10,color:"#94a3b8",textTransform:"uppercase",letterSpacing:"0.5px"}}>Completion Date</span>
                     <div style={{display:"flex",alignItems:"center",gap:4}}>
-                      <input type="date" style={{padding:"3px 7px",borderRadius:5,border:"1px solid #e2e8f0",fontSize:12,background:st.completionDate?"#f0fdf4":"#f8fafc",color:st.completionDate?"#166534":"#94a3b8",cursor:"pointer"}} value={st.completionDate||""} onChange={e=>{const val=e.target.value;if(!val){patch(task.id,{completionDate:"",ownerStatus:"",reviewerStatus:""});}else{patch(task.id,{completionDate:val});}}} />
-                      {st.completionDate&&<button onClick={()=>patch(task.id,{completionDate:"",ownerStatus:"",reviewerStatus:""})} style={{padding:"2px 5px",borderRadius:4,border:"1px solid #fca5a5",background:"#fff",color:"#dc2626",fontSize:11,cursor:"pointer",lineHeight:1,flexShrink:0}} title="Clear date">✕</button>}
+                      <div style={{padding:"3px 7px",borderRadius:5,border:"1px solid #e2e8f0",fontSize:12,background:st.completionDate?"#f0fdf4":"#f8fafc",color:st.completionDate?"#166534":"#94a3b8"}}>{st.completionDate?new Date(st.completionDate+'T00:00:00').toLocaleDateString('en-US',{month:"2-digit",day:"2-digit",year:"numeric"}):"mm/dd/yyyy"}</div>
                     </div>
                   </div>
                   <div style={{display:"flex",gap:8,flexShrink:0}}>
-                    <MiniDrop label="Owner"    value={st.ownerStatus}    onChange={v=>{const p={ownerStatus:v};if(v!=="DONE"&&v!=="N/A")p.completionDate="";patch(task.id,p);}}/>
-                    <MiniDrop label="Reviewer" value={st.reviewerStatus} onChange={v=>patch(task.id,{reviewerStatus:v})}/>
+                    <MiniDrop label="Owner"    value={st.ownerStatus}    disabled/>
+                    <MiniDrop label="Reviewer" value={st.reviewerStatus} disabled/>
                   </div>
                   <div style={{display:"flex",gap:5,flexShrink:0}}>
                     <button style={S.smBtn} onClick={()=>setStatusTask(task)}>Status</button>
@@ -837,14 +841,19 @@ function CommentRow({task,st,patch}){
   );
 }
 
-function MiniDrop({label,value,onChange}){
+function MiniDrop({label,value,onChange,disabled}){
   const cm={DONE:{background:"#dcfce7",color:"#166534",border:"1px solid #86efac"},PENDING:{background:"#fef9c3",color:"#854d0e",border:"1px solid #fde047"},"N/A":{background:"#e0f2fe",color:"#0369a1",border:"1px solid #7dd3fc"}};
+  const labelText={DONE:"✓ Done",PENDING:"⏳ Pending","N/A":"N/A","":"—"};
   return(
     <div style={{display:"flex",flexDirection:"column",gap:2}}>
       <span style={{fontSize:10,color:"#94a3b8",textTransform:"uppercase",letterSpacing:"0.5px"}}>{label}</span>
-      <select style={{padding:"3px 7px",borderRadius:5,border:"1px solid #e2e8f0",fontSize:12,background:"#f8fafc",cursor:"pointer",...(cm[value]||{})}} value={value||""} onChange={e=>onChange(e.target.value)}>
-        <option value="">—</option><option value="DONE">✓ Done</option><option value="PENDING">⏳ Pending</option><option value="N/A">N/A</option>
-      </select>
+      {disabled?(
+        <div style={{padding:"3px 7px",borderRadius:5,fontSize:12,textAlign:"center",...(cm[value]||{background:"#f8fafc",color:"#94a3b8",border:"1px solid #e2e8f0"})}}>{labelText[value||""]}</div>
+      ):(
+        <select style={{padding:"3px 7px",borderRadius:5,border:"1px solid #e2e8f0",fontSize:12,background:"#f8fafc",cursor:"pointer",...(cm[value]||{})}} value={value||""} onChange={e=>onChange(e.target.value)}>
+          <option value="">—</option><option value="DONE">✓ Done</option><option value="PENDING">⏳ Pending</option><option value="N/A">N/A</option>
+        </select>
+      )}
     </div>
   );
 }
@@ -1259,7 +1268,12 @@ function StatusModal({task,getSt,patch,onClose,cats,dlYear,dlMi,holidays}){
         <div style={S.mBody}>
           <FRow label="Owner Status"><StatusBtns value={local.ownerStatus||""} onChange={v=>setLocal(p=>({...p,ownerStatus:v}))}/></FRow>
           <FRow label="Reviewer Status"><StatusBtns value={local.reviewerStatus||""} onChange={v=>setLocal(p=>({...p,reviewerStatus:v}))}/></FRow>
-          <FRow label="Completion Date"><input type="date" style={S.inp} value={local.completionDate||""} onChange={e=>setLocal(p=>({...p,completionDate:e.target.value}))}/></FRow>
+          <FRow label="Completion Date">
+            <div style={{display:"flex",alignItems:"center",gap:6}}>
+              <input type="date" style={S.inp} value={local.completionDate||""} onChange={e=>setLocal(p=>({...p,completionDate:e.target.value}))}/>
+              {local.completionDate&&<button onClick={()=>setLocal(p=>({...p,completionDate:""}))} style={{padding:"7px 10px",borderRadius:6,border:"1px solid #fca5a5",background:"#fff",color:"#dc2626",fontSize:13,cursor:"pointer",lineHeight:1,flexShrink:0}} title="Clear date">✕</button>}
+            </div>
+          </FRow>
           <FRow label={<>Adjusted Deadline <span style={{color:"#7c3aed",fontWeight:400,textTransform:"none",fontSize:11}}>(this month only)</span></>}>
             <div style={{display:"flex",alignItems:"center",gap:10}}>
               <input type="number" min="1" max="31" style={{...S.inp,width:80}} placeholder={task.deadlineDay} value={local.adjustedDeadline??""} onChange={e=>setLocal(p=>({...p,adjustedDeadline:e.target.value?parseInt(e.target.value):null}))}/>

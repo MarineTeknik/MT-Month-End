@@ -1249,11 +1249,17 @@ function DeadlineManager({tasks,year,mi,dlYear,dlMi,holidays,getSt,patch,cats,te
 
 // ── STATUS MODAL ──────────────────────────────────────────────────────────────
 function StatusModal({task,getSt,patch,onClose,cats,dlYear,dlMi,holidays}){
-  const [local,setLocal]=useState({...getSt(task.id)});
+  const orig={...getSt(task.id)};
+  const [local,setLocal]=useState({...orig});
+  const isDirty=JSON.stringify(local)!==JSON.stringify(orig);
+  const closeGuarded=()=>{
+    if(isDirty && !window.confirm("You have unsaved changes on this task. Discard them?")) return;
+    onClose();
+  };
   const eff=calcEffDay(task.deadlineDay,local.adjustedDeadline,dlYear,dlMi,holidays);
   const save=()=>{patch(task.id,local);onClose();};
   return(
-    <Overlay onClose={onClose}>
+    <Overlay onClose={onClose} onBackdropClick={closeGuarded}>
       <div style={S.modal}>
         <div style={S.mHdr}>
           <div style={{flex:1}}>
@@ -1264,7 +1270,7 @@ function StatusModal({task,getSt,patch,onClose,cats,dlYear,dlMi,holidays}){
               {eff!==task.deadlineDay&&<span style={{color:"#7c3aed"}}> (adjusted for weekends/holidays)</span>}
             </div>
           </div>
-          <button style={S.xBtn} onClick={onClose}>✕</button>
+          <button style={S.xBtn} onClick={closeGuarded}>✕</button>
         </div>
         <div style={S.mBody}>
           <FRow label="Owner Status"><StatusBtns value={local.ownerStatus||""} onChange={v=>setLocal(p=>({...p,ownerStatus:v}))}/></FRow>
@@ -1285,7 +1291,7 @@ function StatusModal({task,getSt,patch,onClose,cats,dlYear,dlMi,holidays}){
           <FRow label="Notes"><textarea style={{...S.inp,minHeight:72,resize:"vertical"}} value={local.notes||""} onChange={e=>setLocal(p=>({...p,notes:e.target.value}))} placeholder="Notes, blockers, reason for delay..."/></FRow>
         </div>
         <div style={S.mFtr}>
-          <button style={S.cancelBtn} onClick={onClose}>Cancel</button>
+          <button style={S.cancelBtn} onClick={closeGuarded}>Cancel</button>
           <button style={S.saveBtn} onClick={save}>Save</button>
         </div>
       </div>
@@ -1661,7 +1667,7 @@ function YearPickModal({year,mi,onSelect,onClose}){
 function SCard({title,sub,children}){return(<div style={{background:"#fff",borderRadius:12,padding:"20px 22px",boxShadow:"0 1px 4px rgba(0,0,0,.06)"}}><div style={{fontSize:15,fontWeight:700,marginBottom:sub?4:14}}>{title}</div>{sub&&<div style={{fontSize:13,color:"#64748b",marginBottom:14}}>{sub}</div>}{children}</div>);}
 function FRow({label,children}){return(<div style={{display:"flex",flexDirection:"column",gap:6}}><label style={{fontSize:11,fontWeight:700,color:"#374151",textTransform:"uppercase",letterSpacing:"0.5px"}}>{label}</label>{children}</div>);}
 function StatusBtns({value,onChange}){const opts=[["DONE","✓ Done","#dcfce7","#166534"],["PENDING","⏳ Pending","#fef9c3","#854d0e"],["N/A","N/A","#f1f5f9","#64748b"],["","—","#f8fafc","#374151"]];return(<div style={{display:"flex",gap:8,flexWrap:"wrap"}}>{opts.map(([v,l,bg,col])=><button key={v} style={{padding:"6px 16px",borderRadius:6,border:`1px solid ${value===v?"#3b82f6":"#e2e8f0"}`,background:value===v?"#3b82f6":bg,color:value===v?"#fff":col,cursor:"pointer",fontSize:13,fontWeight:500}} onClick={()=>onChange(v)}>{l}</button>)}</div>);}
-function Overlay({children,onClose}){return(<div style={{position:"fixed",inset:0,background:"rgba(0,0,0,.5)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:300,padding:16}} onClick={onClose}><div onClick={e=>e.stopPropagation()}>{children}</div></div>);}
+function Overlay({children,onClose,onBackdropClick}){return(<div style={{position:"fixed",inset:0,background:"rgba(0,0,0,.5)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:300,padding:16}} onClick={onBackdropClick||onClose}><div onClick={e=>e.stopPropagation()}>{children}</div></div>);}
 
 const S={
   hdr:      {background:"#0f172a",color:"#f8fafc",display:"flex",alignItems:"center",padding:"0 20px",height:60,gap:16,position:"sticky",top:0,zIndex:100,boxShadow:"0 2px 12px rgba(0,0,0,.3)",flexWrap:"wrap"},

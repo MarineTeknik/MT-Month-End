@@ -294,6 +294,12 @@ const DEFAULT_TASKS = [
 
 // ── HELPERS ───────────────────────────────────────────────────────────────────
 const ord  = n => (!n&&n!==0)?"—":n+(n===1?"st":n===2?"nd":n===3?"rd":"th");
+const daysInMonth = (year,mi) => new Date(year,mi+1,0).getDate();
+// Deadline days use 0 as a sentinel for "End of Month" (resolves to 28-31 depending on the actual month)
+const fmtDeadline = day => day===0 ? "End of Month" : ord(day);
+// What day a raw deadline value (possibly the EOM sentinel) naively points to, before weekend/holiday skipping —
+// used to detect whether a skip actually happened, without falsely flagging every EOM task as "adjusted".
+const naiveDay = (rawDay,year,mi) => rawDay===0 ? daysInMonth(year,mi) : rawDay;
 
 // Get today's date as YYYY-MM-DD in LOCAL timezone (not UTC)
 function localDateStr(d){
@@ -323,6 +329,7 @@ const tcol = (nm,team)  => (team||[]).find(t=>t.name===nm)?.color||"#64748b";
 function calcEffDay(baseDay,adjDay,year,mi,holidays){
   let day=adjDay!=null?adjDay:baseDay;
   let y=year, m=mi;
+  if(day===0) day=daysInMonth(y,m); // "End of Month" sentinel → resolve to the real last day
   let g=0;
   while(g++<60){
     const d=new Date(y,m,day);
@@ -542,7 +549,7 @@ function App(){
     const hdrs=["#","Task","Category","Owner","Reviewer","Base Deadline","Effective Deadline","Owner Status","Reviewer Status","Completion Date","Notes"];
     const rows=tasks.map((t,i)=>{
       const st=getSt(t.id);const eff=effD(t);
-      return[i+1,t.name,t.category,st.ownerName||t.owner,st.reviewerName||t.reviewer,ord(t.deadlineDay),`${DOWS[eff.day?effDate(eff).getDay():0]} ${ord(eff.day)} ${MONTHS[eff.mi]} ${eff.year}`,st.ownerStatus||'Not Started',st.reviewerStatus||'Not Started',st.completionDate||'',st.notes||''];
+      return[i+1,t.name,t.category,st.ownerName||t.owner,st.reviewerName||t.reviewer,fmtDeadline(t.deadlineDay),`${DOWS[eff.day?effDate(eff).getDay():0]} ${ord(eff.day)} ${MONTHS[eff.mi]} ${eff.year}`,st.ownerStatus||'Not Started',st.reviewerStatus||'Not Started',st.completionDate||'',st.notes||''];
     });
     const ws=XLSX.utils.aoa_to_sheet([[`MarineTeknik Monthly Close — ${mName} ${year} (Deadlines in ${MONTHS[dlMi]} ${dlYear})`],[],[`Generated: ${new Date().toLocaleString()}`],[],hdrs,...rows]);
     ws['!cols']=[{wch:4},{wch:52},{wch:22},{wch:24},{wch:24},{wch:14},{wch:26},{wch:14},{wch:14},{wch:16},{wch:40}];
@@ -735,7 +742,7 @@ function ChecklistView({tasks,getSt,patch,effD,team,cats,dlYear,dlMi,isCur,today
               const rowBg   =isDone&&wasLate?"#fff7ed":isDone?"#f0fdf4":isPend?"#fffbeb":isOver?"#fef2f2":"#fff";
               const effDt   =effDate(eff);
               const dow=DOWS[effDt.getDay()];
-              const moved=eff.day!==task.deadlineDay||eff.mi!==dlMi;
+              const moved=eff.day!==naiveDay(st.adjustedDeadline!=null?st.adjustedDeadline:task.deadlineDay,dlYear,dlMi)||eff.mi!==dlMi;
               const adj=st.adjustedDeadline!=null;
               return(
                 <React.Fragment key={task.id}>
@@ -758,7 +765,7 @@ function ChecklistView({tasks,getSt,patch,effD,team,cats,dlYear,dlMi,isCur,today
   <div style={{fontSize:11,color:"#94a3b8",marginBottom:4}}>Start: {ord(task.startDay)}</div>
   <div style={{fontSize:13,fontWeight:700,color:isOver?"#dc2626":moved?"#7c3aed":"#1e293b"}}>{isOver?"⚠ ":""}{dow} {ord(eff.day)}</div>
   <div style={{fontSize:11,color:"#94a3b8",marginTop:1}}>{MONTHS[eff.mi].slice(0,3)} {eff.year}</div>
-  {moved&&<div style={{fontSize:10,color:adj?"#7c3aed":"#0891b2",fontWeight:600,marginTop:1}}>{adj?"adjusted":"skipped"} from {ord(task.deadlineDay)}</div>}
+  {moved&&<div style={{fontSize:10,color:adj?"#7c3aed":"#0891b2",fontWeight:600,marginTop:1}}>{adj?"adjusted":"skipped"} from {fmtDeadline(task.deadlineDay)}</div>}
 </div>
                   <div style={{display:"flex",flexDirection:"column",gap:2,flexShrink:0}}>
                     <span style={{fontSize:10,color:"#94a3b8",textTransform:"uppercase",letterSpacing:"0.5px"}}>Completion Date</span>
@@ -1220,7 +1227,7 @@ function DeadlineManager({tasks,year,mi,dlYear,dlMi,holidays,getSt,patch,cats,te
           const val=getVal(task.id);const eff=getEff(task,val);const base=task.deadlineDay;
           const effDt=effDate(eff);const dow=DOWS[effDt.getDay()];
           const wknd=effDt.getDay()===0||effDt.getDay()===6;const isHol=mHols.some(h=>h.day===eff.day&&eff.mi===dlMi);
-          const moved=eff.day!==(val!==""&&val!=null?parseInt(val):base)||eff.mi!==dlMi;const hasAdj=val!=="";
+          const moved=eff.day!==naiveDay(val!==""&&val!=null?parseInt(val):base,dlYear,dlMi)||eff.mi!==dlMi;const hasAdj=val!=="";
           const isDirty=local[task.id]!==undefined;const isDone=getSt(task.id).ownerStatus==="DONE";
           return(
             <div key={task.id} style={{display:"grid",gridTemplateColumns:"minmax(200px,1fr) 80px 120px 150px 130px 80px",padding:"10px 18px",borderBottom:"1px solid #f1f5f9",alignItems:"center",background:isDirty?"#fefce8":isDone?"#f0fdf4":"#fff"}}>
@@ -1230,9 +1237,15 @@ function DeadlineManager({tasks,year,mi,dlYear,dlMi,holidays,getSt,patch,cats,te
                   <span style={{padding:"1px 6px",borderRadius:4,fontSize:10,fontWeight:700,color:"#fff",background:cc(task.category,cats)}}>{task.category}</span>
                 </div>
               </div>
-              <div style={{textAlign:"center",fontSize:14,fontWeight:700,color:"#64748b"}}>{ord(base)}</div>
+              <div style={{textAlign:"center",fontSize:14,fontWeight:700,color:"#64748b"}}>{fmtDeadline(base)}</div>
               <div style={{textAlign:"center"}}>
-                <input type="number" min="1" max={dim} style={{width:70,padding:"5px 8px",borderRadius:6,border:`2px solid ${isDirty?"#f59e0b":"#e2e8f0"}`,fontSize:13,textAlign:"center",background:isDirty?"#fffbeb":"#f8fafc",fontWeight:600}} placeholder={String(base)} value={val} onChange={e=>setLocal(p=>({...p,[task.id]:e.target.value}))}/>
+                <div style={{display:"flex",alignItems:"center",gap:6,justifyContent:"center"}}>
+                  <input type="number" min="1" max={dim} disabled={val==="0"} style={{width:70,padding:"5px 8px",borderRadius:6,border:`2px solid ${isDirty?"#f59e0b":"#e2e8f0"}`,fontSize:13,textAlign:"center",background:val==="0"?"#f1f5f9":isDirty?"#fffbeb":"#f8fafc",fontWeight:600,opacity:val==="0"?.5:1}} placeholder={val==="0"?"EOM":String(base)} value={val==="0"?"":val} onChange={e=>setLocal(p=>({...p,[task.id]:e.target.value}))}/>
+                </div>
+                <label style={{display:"flex",alignItems:"center",gap:4,fontSize:10,color:"#64748b",cursor:"pointer",justifyContent:"center",marginTop:3}}>
+                  <input type="checkbox" checked={val==="0"} onChange={e=>setLocal(p=>({...p,[task.id]:e.target.checked?"0":""}))}/>
+                  End of month
+                </label>
                 {isDirty&&<div style={{fontSize:10,color:"#f59e0b",marginTop:2}}>unsaved</div>}
               </div>
               <div style={{textAlign:"center"}}>
@@ -1275,8 +1288,8 @@ function StatusModal({task,getSt,patch,onClose,cats,dlYear,dlMi,holidays}){
             <span style={{fontSize:11,fontWeight:700,color:"#fff",padding:"2px 8px",borderRadius:4,textTransform:"uppercase",background:cc(task.category,cats)}}>{task.category}</span>
             <div style={{fontSize:16,fontWeight:700,marginTop:8}}>{task.name}</div>
             <div style={{fontSize:12,color:"#64748b",marginTop:3}}>
-              Base: <strong>{ord(task.deadlineDay)}</strong> · Effective: <strong style={{color:eff.day!==task.deadlineDay||eff.mi!==dlMi?"#7c3aed":"#374151"}}>{ord(eff.day)} {MONTHS[eff.mi].slice(0,3)} {eff.year}</strong>
-              {(eff.day!==task.deadlineDay||eff.mi!==dlMi)&&<span style={{color:"#7c3aed"}}> (adjusted for weekends/holidays)</span>}
+              Base: <strong>{fmtDeadline(task.deadlineDay)}</strong> · Effective: <strong style={{color:eff.day!==naiveDay(local.adjustedDeadline!=null?local.adjustedDeadline:task.deadlineDay,dlYear,dlMi)||eff.mi!==dlMi?"#7c3aed":"#374151"}}>{ord(eff.day)} {MONTHS[eff.mi].slice(0,3)} {eff.year}</strong>
+              {(eff.day!==naiveDay(local.adjustedDeadline!=null?local.adjustedDeadline:task.deadlineDay,dlYear,dlMi)||eff.mi!==dlMi)&&<span style={{color:"#7c3aed"}}> (adjusted for weekends/holidays)</span>}
             </div>
           </div>
           <button style={S.xBtn} onClick={closeGuarded}>✕</button>
@@ -1291,8 +1304,12 @@ function StatusModal({task,getSt,patch,onClose,cats,dlYear,dlMi,holidays}){
             </div>
           </FRow>
           <FRow label={<>Adjusted Deadline <span style={{color:"#7c3aed",fontWeight:400,textTransform:"none",fontSize:11}}>(this month only)</span></>}>
-            <div style={{display:"flex",alignItems:"center",gap:10}}>
-              <input type="number" min="1" max="31" style={{...S.inp,width:80}} placeholder={task.deadlineDay} value={local.adjustedDeadline??""} onChange={e=>setLocal(p=>({...p,adjustedDeadline:e.target.value?parseInt(e.target.value):null}))}/>
+            <div style={{display:"flex",alignItems:"center",gap:10,flexWrap:"wrap"}}>
+              <input type="number" min="1" max="31" disabled={local.adjustedDeadline===0} style={{...S.inp,width:80,...(local.adjustedDeadline===0?{opacity:.5,background:"#f1f5f9"}:{})}} placeholder={task.deadlineDay===0?"EOM":task.deadlineDay} value={local.adjustedDeadline===0?"":(local.adjustedDeadline??"")} onChange={e=>setLocal(p=>({...p,adjustedDeadline:e.target.value?parseInt(e.target.value):null}))}/>
+              <label style={{display:"flex",alignItems:"center",gap:5,fontSize:12,color:"#374151",cursor:"pointer"}}>
+                <input type="checkbox" checked={local.adjustedDeadline===0} onChange={e=>setLocal(p=>({...p,adjustedDeadline:e.target.checked?0:null}))}/>
+                End of month
+              </label>
               <span style={{fontSize:12,color:"#64748b"}}>weekends & holidays auto-skipped</span>
               {local.adjustedDeadline!=null&&<button style={S.cancelBtn} onClick={()=>setLocal(p=>({...p,adjustedDeadline:null}))}>Clear</button>}
             </div>
@@ -1347,7 +1364,15 @@ function EditTaskModal({task,onClose,onSave,onDelete,team,cats,setCats}){
           </div>
           <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}>
             <FRow label="Start Day"><input type="number" min="1" max="31" style={S.inp} value={form.startDay} onChange={e=>setForm(p=>({...p,startDay:parseInt(e.target.value)||1}))}/></FRow>
-            <FRow label="Deadline Day (of following month) *"><input type="number" min="1" max="31" style={S.inp} value={form.deadlineDay} onChange={e=>setForm(p=>({...p,deadlineDay:parseInt(e.target.value)||15}))}/></FRow>
+            <FRow label="Deadline Day (of following month) *">
+              <div style={{display:"flex",alignItems:"center",gap:8}}>
+                <input type="number" min="1" max="31" disabled={form.deadlineDay===0} style={{...S.inp,...(form.deadlineDay===0?{opacity:.5,background:"#f1f5f9"}:{})}} placeholder={form.deadlineDay===0?"EOM":""} value={form.deadlineDay===0?"":form.deadlineDay} onChange={e=>setForm(p=>({...p,deadlineDay:parseInt(e.target.value)||15}))}/>
+                <label style={{display:"flex",alignItems:"center",gap:5,fontSize:12,color:"#374151",cursor:"pointer",whiteSpace:"nowrap"}}>
+                  <input type="checkbox" checked={form.deadlineDay===0} onChange={e=>setForm(p=>({...p,deadlineDay:e.target.checked?0:15}))}/>
+                  End of month
+                </label>
+              </div>
+            </FRow>
           </div>
           <FRow label="Category">
             <div style={{display:"flex",gap:8,alignItems:"center"}}>
@@ -1426,7 +1451,13 @@ function SettingsView({team,setTeam,tasks,setTasks,cats,setCats,holidays,setHoli
                         </select>
                       </div>
                       <div style={{textAlign:"center"}}><input type="number" min="1" max="31" style={{width:52,padding:"3px 6px",borderRadius:5,border:"1px solid #e2e8f0",fontSize:12,textAlign:"center",background:"#f8fafc"}} value={task.startDay} onChange={e=>setTasks(tasks.map(x=>x.id===task.id?{...x,startDay:parseInt(e.target.value)||1}:x))}/></div>
-                      <div style={{textAlign:"center"}}><input type="number" min="1" max="31" style={{width:52,padding:"3px 6px",borderRadius:5,border:"1px solid #e2e8f0",fontSize:12,textAlign:"center",background:"#f8fafc"}} value={task.deadlineDay} onChange={e=>setTasks(tasks.map(x=>x.id===task.id?{...x,deadlineDay:parseInt(e.target.value)||1}:x))}/></div>
+                      <div style={{textAlign:"center",display:"flex",flexDirection:"column",alignItems:"center",gap:2}}>
+                        <input type="number" min="1" max="31" disabled={task.deadlineDay===0} title={task.deadlineDay===0?"End of month":undefined} style={{width:52,padding:"3px 6px",borderRadius:5,border:"1px solid #e2e8f0",fontSize:12,textAlign:"center",background:task.deadlineDay===0?"#f1f5f9":"#f8fafc",opacity:task.deadlineDay===0?.5:1}} placeholder={task.deadlineDay===0?"EOM":""} value={task.deadlineDay===0?"":task.deadlineDay} onChange={e=>setTasks(tasks.map(x=>x.id===task.id?{...x,deadlineDay:parseInt(e.target.value)||1}:x))}/>
+                        <label style={{display:"flex",alignItems:"center",gap:2,fontSize:9,color:"#64748b",cursor:"pointer",whiteSpace:"nowrap"}}>
+                          <input type="checkbox" style={{width:10,height:10}} checked={task.deadlineDay===0} onChange={e=>setTasks(tasks.map(x=>x.id===task.id?{...x,deadlineDay:e.target.checked?0:15}:x))}/>
+                          EOM
+                        </label>
+                      </div>
                       <div style={{display:"flex",gap:4,justifyContent:"center"}}>
                         <button style={{...S.smBtn,color:"#7c3aed",borderColor:"#ddd6fe",padding:"3px 8px",fontSize:12}} onClick={()=>setEditTask(task)}>✏</button>
                         <button style={{...S.smBtn,color:"#dc2626",borderColor:"#fca5a5",padding:"3px 8px",fontSize:12}} onClick={()=>deleteTask(task.id)}>✕</button>

@@ -307,18 +307,13 @@ function localDateStr(d){
 // A task is "complete" if DONE or N/A (both owner AND reviewer)
 const isComplete = st => (st.ownerStatus==="DONE"||st.ownerStatus==="N/A") && (st.reviewerStatus==="DONE"||st.reviewerStatus==="N/A"||!st.reviewerStatus);
 
-// A task is "late" if it has a completion date that is after the effective deadline day
-// OR if today is past the deadline and it is still not complete
-function isLate(st, effDay, dlYear, dlMi){
-  // Compare purely as integers: YYYYMMDD — no Date objects, no timezone issues
+// A task is "late" if it has a completion date that is after the effective deadline date
+function isLate(st, eff){
   if(!st.completionDate) return false;
-  // completionDate is stored as 'YYYY-MM-DD'
   const parts = st.completionDate.split('-');
   if(parts.length !== 3) return false;
   const compVal = parseInt(parts[0])*10000 + parseInt(parts[1])*100 + parseInt(parts[2]);
-  // deadline: dlYear, dlMi is 0-indexed so month+1 for numeric comparison
-  const dlMiNum = dlMi + 1; // convert 0-indexed to 1-indexed
-  const deadVal = dlYear*10000 + dlMiNum*100 + effDay;
+  const deadVal = eff.year*10000 + (eff.mi+1)*100 + eff.day;
   return compVal > deadVal;
 }
 const cc   = (cat,cats) => (cats||[]).find(c=>c.name===cat)?.color||"#374151";
@@ -327,11 +322,21 @@ const tcol = (nm,team)  => (team||[]).find(t=>t.name===nm)?.color||"#64748b";
 
 function calcEffDay(baseDay,adjDay,year,mi,holidays){
   let day=adjDay!=null?adjDay:baseDay;
-  const hols=((holidays||{})[`${year}-${mi}`]||[]).map(h=>h.day);
+  let y=year, m=mi;
   let g=0;
-  while(g++<20){const dow=new Date(year,mi,day).getDay();if(dow===0||dow===6||hols.includes(day))day++;else break;}
-  return day;
+  while(g++<60){
+    const d=new Date(y,m,day);
+    // Let JS normalize any overflow (e.g. day 32 in a 31-day month) into the real next month/year,
+    // then re-derive day/month/year from that so we never display or store an impossible date.
+    y=d.getFullYear(); m=d.getMonth(); day=d.getDate();
+    const dow=d.getDay();
+    const hols=((holidays||{})[`${y}-${m}`]||[]).map(h=>h.day);
+    if(dow===0||dow===6||hols.includes(day)) day++;
+    else break;
+  }
+  return {day,mi:m,year:y};
 }
+function effDate(eff){return new Date(eff.year,eff.mi,eff.day);}
 function dayLabel(year,mi,day){if(!day)return"";const d=new Date(year,mi,day);return `${DOWS[d.getDay()]} ${MONTHS[mi].slice(0,3)} ${day}`;}
 
 // ── SUPABASE HELPERS ──────────────────────────────────────────────────────────
@@ -537,7 +542,7 @@ function App(){
     const hdrs=["#","Task","Category","Owner","Reviewer","Base Deadline","Effective Deadline","Owner Status","Reviewer Status","Completion Date","Notes"];
     const rows=tasks.map((t,i)=>{
       const st=getSt(t.id);const eff=effD(t);
-      return[i+1,t.name,t.category,st.ownerName||t.owner,st.reviewerName||t.reviewer,ord(t.deadlineDay),`${DOWS[new Date(dlYear,dlMi,eff).getDay()]} ${ord(eff)} ${MONTHS[dlMi]}`,st.ownerStatus||'Not Started',st.reviewerStatus||'Not Started',st.completionDate||'',st.notes||''];
+      return[i+1,t.name,t.category,st.ownerName||t.owner,st.reviewerName||t.reviewer,ord(t.deadlineDay),`${DOWS[eff.day?effDate(eff).getDay():0]} ${ord(eff.day)} ${MONTHS[eff.mi]} ${eff.year}`,st.ownerStatus||'Not Started',st.reviewerStatus||'Not Started',st.completionDate||'',st.notes||''];
     });
     const ws=XLSX.utils.aoa_to_sheet([[`MarineTeknik Monthly Close — ${mName} ${year} (Deadlines in ${MONTHS[dlMi]} ${dlYear})`],[],[`Generated: ${new Date().toLocaleString()}`],[],hdrs,...rows]);
     ws['!cols']=[{wch:4},{wch:52},{wch:22},{wch:24},{wch:24},{wch:14},{wch:26},{wch:14},{wch:14},{wch:16},{wch:40}];
@@ -555,12 +560,12 @@ function App(){
   const catNames=[...new Set([...cats.map(c=>c.name),...tasks.map(t=>t.category)])];
   const filtered=tasks.filter(t=>(fCat==="All"||t.category===fCat)&&(fOwner==="All"||t.owner===fOwner));
   const done   =filtered.filter(t=>{ const s=getSt(t.id); return isComplete(s); }).length;
-  const lateCount=filtered.filter(t=>{ const s=getSt(t.id); const ef=effD(t); return isLate(s,ef,dlYear,dlMi); }).length;
+  const lateCount=filtered.filter(t=>{ const s=getSt(t.id); const ef=effD(t); return isLate(s,ef); }).length;
   const pend   =filtered.filter(t=>getSt(t.id).ownerStatus==="PENDING").length;
   const notS   =filtered.filter(t=>!getSt(t.id).ownerStatus).length;
   const naC    =filtered.filter(t=>getSt(t.id).ownerStatus==="N/A").length;
   const pct    =filtered.length>0?Math.round(done/filtered.length*100):0;
-  const overdue=isCur?tasks.filter(t=>{const s=getSt(t.id);const ef=effD(t);return !isComplete(s)&&today.getDate()>ef;}):[];
+  const overdue=tasks.filter(t=>{const s=getSt(t.id);const ef=effD(t);return !isComplete(s)&&today.getTime()>effDate(ef).getTime();});
   const mHols=((holidays||{})[`${dlYear}-${dlMi}`])||[];
 
   if(!ready) return(
@@ -657,7 +662,7 @@ function App(){
       {overdue.length>0&&view==="checklist"&&(
         <div style={{background:"#fef2f2",borderBottom:"1px solid #fca5a5",padding:"8px 20px",display:"flex",alignItems:"center",gap:10,flexWrap:"wrap",fontSize:13,color:"#dc2626"}}>
           <span style={{fontWeight:700}}>⚠ {overdue.length} overdue:</span>
-          {overdue.map(t=><span key={t.id} style={{background:"#fee2e2",border:"1px solid #fca5a5",borderRadius:4,padding:"2px 8px",fontSize:12,whiteSpace:"nowrap"}}>{t.name.split("–")[0].trim()} (due {ord(effD(t))} {MONTHS[dlMi].slice(0,3)})</span>)}
+          {overdue.map(t=><span key={t.id} style={{background:"#fee2e2",border:"1px solid #fca5a5",borderRadius:4,padding:"2px 8px",fontSize:12,whiteSpace:"nowrap"}}>{t.name.split("–")[0].trim()} (due {ord(effD(t).day)} {MONTHS[effD(t).mi].slice(0,3)})</span>)}
         </div>
       )}
 
@@ -666,7 +671,7 @@ function App(){
         {view==="checklist"&&(
           tasks.length===0
             ?<EmptyState onAdd={()=>setEditTask(false)} onSettings={()=>setView("settings")}/>
-            :<ChecklistView tasks={filtered} getSt={getSt} patch={patch} effD={effD} team={team} cats={cats} dlYear={dlYear} dlMi={dlMi} isCur={isCur} todayD={today.getDate()} setStatusTask={setStatusTask} setEditTask={setEditTask} deleteTask={deleteTask}/>
+            :<ChecklistView tasks={filtered} getSt={getSt} patch={patch} effD={effD} team={team} cats={cats} dlYear={dlYear} dlMi={dlMi} isCur={isCur} today={today} setStatusTask={setStatusTask} setEditTask={setEditTask} deleteTask={deleteTask}/>
         )}
         {view==="dashboard"&&<DashboardView tasks={tasks} statuses={statuses} year={year} mi={mi} dlYear={dlYear} dlMi={dlMi} getSt={getSt} effD={effD} team={team} cats={cats} holidays={holidays} patch={patch}/>}
         {view==="settings"&&<SettingsView team={team} setTeam={setTeam} tasks={tasks} setTasks={setTasks} cats={cats} setCats={setCats} holidays={holidays} setHolidays={setHolidays} year={year} mi={mi} dlYear={dlYear} dlMi={dlMi} setEditTask={setEditTask} deleteTask={deleteTask}/>}
@@ -700,7 +705,7 @@ function EmptyState({onAdd,onSettings}){
 }
 
 // ── CHECKLIST VIEW ────────────────────────────────────────────────────────────
-function ChecklistView({tasks,getSt,patch,effD,team,cats,dlYear,dlMi,isCur,todayD,setStatusTask,setEditTask,deleteTask}){
+function ChecklistView({tasks,getSt,patch,effD,team,cats,dlYear,dlMi,isCur,today,setStatusTask,setEditTask,deleteTask}){
   const orderedCats=[...cats.map(c=>c.name),...tasks.map(t=>t.category).filter(c=>!cats.find(x=>x.name===c))];
   const grouped={};
   tasks.forEach(t=>{if(!grouped[t.category])grouped[t.category]=[];grouped[t.category].push(t);});
@@ -710,7 +715,7 @@ function ChecklistView({tasks,getSt,patch,effD,team,cats,dlYear,dlMi,isCur,today
         const ct=grouped[cat];
         const cdone=ct.filter(t=>isComplete(getSt(t.id))).length;
         const cna  =ct.filter(t=>getSt(t.id).ownerStatus==="N/A").length;
-        const clate=ct.filter(t=>{ const s=getSt(t.id);const ef=effD(t);return isLate(s,ef,dlYear,dlMi); }).length;
+        const clate=ct.filter(t=>{ const s=getSt(t.id);const ef=effD(t);return isLate(s,ef); }).length;
         return(
           <div key={cat} style={{background:"#fff",borderRadius:12,overflow:"hidden",boxShadow:"0 1px 4px rgba(0,0,0,.06)"}}>
             <div style={{display:"flex",alignItems:"center",gap:8,padding:"10px 18px",background:"#f8fafc",borderBottom:"1px solid #e2e8f0"}}>
@@ -725,12 +730,12 @@ function ChecklistView({tasks,getSt,patch,effD,team,cats,dlYear,dlMi,isCur,today
               const isDone  =isComplete(st);
               const isNA    =st.ownerStatus==="N/A";
               const isPend  =st.ownerStatus==="PENDING";
-              const isOver  =isCur&&!isDone&&todayD>eff;
-              const wasLate =isLate(st,eff,dlYear,dlMi);
+              const isOver  =!isDone&&today.getTime()>effDate(eff).getTime();
+              const wasLate =isLate(st,eff);
               const rowBg   =isDone&&wasLate?"#fff7ed":isDone?"#f0fdf4":isPend?"#fffbeb":isOver?"#fef2f2":"#fff";
-              const effDate=new Date(dlYear,dlMi,eff);
-              const dow=DOWS[effDate.getDay()];
-              const moved=eff!==task.deadlineDay;
+              const effDt   =effDate(eff);
+              const dow=DOWS[effDt.getDay()];
+              const moved=eff.day!==task.deadlineDay||eff.mi!==dlMi;
               const adj=st.adjustedDeadline!=null;
               return(
                 <React.Fragment key={task.id}>
@@ -751,8 +756,8 @@ function ChecklistView({tasks,getSt,patch,effD,team,cats,dlYear,dlMi,isCur,today
                   </div>
                   <div style={{textAlign:"right",flexShrink:0,minWidth:118,padding:"5px 10px",borderRadius:8,background:isOver?"#fef2f2":moved?"#f5f3ff":"#f8fafc",border:`1px solid ${isOver?"#fca5a5":moved?"#ddd6fe":"#e2e8f0"}`}}>
   <div style={{fontSize:11,color:"#94a3b8",marginBottom:4}}>Start: {ord(task.startDay)}</div>
-  <div style={{fontSize:13,fontWeight:700,color:isOver?"#dc2626":moved?"#7c3aed":"#1e293b"}}>{isOver?"⚠ ":""}{dow} {ord(eff)}</div>
-  <div style={{fontSize:11,color:"#94a3b8",marginTop:1}}>{MONTHS[dlMi].slice(0,3)} {dlYear}</div>
+  <div style={{fontSize:13,fontWeight:700,color:isOver?"#dc2626":moved?"#7c3aed":"#1e293b"}}>{isOver?"⚠ ":""}{dow} {ord(eff.day)}</div>
+  <div style={{fontSize:11,color:"#94a3b8",marginTop:1}}>{MONTHS[eff.mi].slice(0,3)} {eff.year}</div>
   {moved&&<div style={{fontSize:10,color:adj?"#7c3aed":"#0891b2",fontWeight:600,marginTop:1}}>{adj?"adjusted":"skipped"} from {ord(task.deadlineDay)}</div>}
 </div>
                   <div style={{display:"flex",flexDirection:"column",gap:2,flexShrink:0}}>
@@ -882,7 +887,7 @@ function DashboardView({tasks,statuses,year,mi,dlYear,dlMi,getSt,effD,team,cats,
       if(!s.completion_date) return false;
       const eff=calcEffDay(t.deadlineDay,s.adjusted_deadline??null,dlYrI,dlMiI,holidays);
       const st2={completionDate:s.completion_date};
-      return isLate(st2,eff,dlYrI,dlMiI);
+      return isLate(st2,eff);
     }).length;
     return{month:m.slice(0,3),done:dn,total:tot,pct:tot>0?Math.round(dn/tot*100):0,late};
   });
@@ -895,8 +900,8 @@ function DashboardView({tasks,statuses,year,mi,dlYear,dlMi,getSt,effD,team,cats,
   const oStats=team.map(m=>{
     const mt=tasks.filter(t=>t.owner===m.name);if(!mt.length)return null;
     const dn=mt.filter(t=>isComplete(getSt(t.id))).length;
-    const ov=isCur?mt.filter(t=>{const s=getSt(t.id);return !isComplete(s)&&today.getDate()>effD(t);}).length:0;
-    const lt=mt.filter(t=>{ const s=getSt(t.id);const ef=effD(t);return isLate(s,ef,dlYear,dlMi); }).length;
+    const ov=mt.filter(t=>{const s=getSt(t.id);const ef=effD(t);return !isComplete(s)&&today.getTime()>effDate(ef).getTime();}).length;
+    const lt=mt.filter(t=>{ const s=getSt(t.id);const ef=effD(t);return isLate(s,ef); }).length;
     return{...m,total:mt.length,done:dn,overdue:ov,late:lt,pct:Math.round(dn/mt.length*100)};
   }).filter(Boolean);
   if(!tasks.length) return <div style={{textAlign:"center",padding:"60px 20px",color:"#94a3b8",fontSize:15}}>No tasks yet.</div>;
@@ -975,7 +980,7 @@ function ManagerView({tasks,statuses,year,mi,dlYear,dlMi,getSt,effD,team,cats,is
   const [sel,setSel]=useState("All");
   const memberData=team.map(m=>{
     const myTasks=tasks.filter(t=>t.owner===m.name);
-    return{...m,tasks:myTasks.map(t=>{const st=getSt(t.id);const eff=effD(t);const isOver=isCur&&!isComplete(st)&&today.getDate()>eff;return{...t,st,eff,isOver};})};
+    return{...m,tasks:myTasks.map(t=>{const st=getSt(t.id);const eff=effD(t);const isOver=!isComplete(st)&&today.getTime()>effDate(eff).getTime();return{...t,st,eff,isOver};})};
   }).filter(m=>m.tasks.length>0);
 
   const yearRows=team.map(m=>{
@@ -1045,17 +1050,17 @@ function ManagerView({tasks,statuses,year,mi,dlYear,dlMi,getSt,effD,team,cats,is
                   {m.tasks.map(t=>{
                     const isDone  =isComplete(t.st);
                     const isNA    =t.st.ownerStatus==="N/A";
-                    const wasLateM=isLate(t.st,t.eff,dlYear,dlMi);
+                    const wasLateM=isLate(t.st,t.eff);
                     const isPend  =t.st.ownerStatus==="PENDING";
                     const rowBg=isDone&&wasLateM?"#fff7ed":isDone?"#f0fdf4":t.isOver?"#fef2f2":isPend?"#fffbeb":"#fff";
                     const stColor=isDone&&wasLateM?"#ea580c":isDone&&isNA?"#0369a1":isDone?"#10b981":t.isOver?"#dc2626":isPend?"#f59e0b":"#cbd5e1";
                     const stLabel=isDone&&wasLateM?"🕐 Late":isDone&&isNA?"N/A ✓":isDone?"✓ Done":t.isOver?"⚠ Overdue":isPend?"⏳ Pending":isNA?"N/A":"—";
-                    const effDate=new Date(dlYear,dlMi,t.eff);
+                    const effDt=effDate(t.eff);
                     return(
                       <tr key={t.id} style={{background:rowBg,borderBottom:"1px solid #f1f5f9"}}>
                         <td style={{padding:"10px 12px",fontSize:13,fontWeight:500,color:isDone?"#94a3b8":"#1e293b",textDecoration:isDone?"line-through":"none",maxWidth:280,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{t.name}</td>
                         <td style={{padding:"10px 12px"}}><span style={{padding:"2px 7px",borderRadius:4,fontSize:10,fontWeight:700,color:"#fff",background:cc(t.category,cats),whiteSpace:"nowrap"}}>{t.category}</span></td>
-                        <td style={{padding:"10px 12px",fontSize:12,fontWeight:600,color:t.isOver?"#dc2626":"#374151",whiteSpace:"nowrap"}}>{DOWS[effDate.getDay()]} {ord(t.eff)} {MONTHS[dlMi].slice(0,3)}</td>
+                        <td style={{padding:"10px 12px",fontSize:12,fontWeight:600,color:t.isOver?"#dc2626":"#374151",whiteSpace:"nowrap"}}>{DOWS[effDt.getDay()]} {ord(t.eff.day)} {MONTHS[t.eff.mi].slice(0,3)}</td>
                         <td style={{padding:"10px 12px"}}><span style={{padding:"3px 8px",borderRadius:4,fontSize:11,fontWeight:700,color:"#fff",background:stColor,whiteSpace:"nowrap"}}>{stLabel}</span></td>
                         <td style={{padding:"10px 12px"}}>{t.st.reviewerStatus?<span style={{padding:"3px 8px",borderRadius:4,fontSize:11,fontWeight:700,color:"#fff",background:t.st.reviewerStatus==="DONE"?"#10b981":t.st.reviewerStatus==="PENDING"?"#f59e0b":"#94a3b8",whiteSpace:"nowrap"}}>{t.st.reviewerStatus==="DONE"?"✓ Done":t.st.reviewerStatus==="PENDING"?"⏳ Pending":"N/A"}</span>:<span style={{color:"#cbd5e1",fontSize:11}}>—</span>}</td>
                         <td style={{padding:"10px 12px",fontSize:11,color:"#64748b",whiteSpace:"nowrap"}}>{t.st.completionDate||"—"}</td>
@@ -1119,11 +1124,11 @@ function LateSummary({tasks,statuses,year,mi,dlYear,dlMi,holidays,team,cats}){
     if(!s.completion_date) return null;
     const eff=calcEffDay(t.deadlineDay,s.adjusted_deadline??null,dlYear,dlMi,holidays);
     const st2={completionDate:s.completion_date};
-    if(!isLate(st2,eff,dlYear,dlMi)) return null;
+    if(!isLate(st2,eff)) return null;
     // Calculate days late using pure numeric comparison
     const parts=s.completion_date.split('-');
     const completed=new Date(parseInt(parts[0]),parseInt(parts[1])-1,parseInt(parts[2]));
-    const deadline=new Date(dlYear,dlMi,eff);
+    const deadline=effDate(eff);
     const daysLate=Math.ceil((completed-deadline)/(1000*60*60*24));
     return{...t,s,eff,daysLate,completedDate:s.completion_date};
   }).filter(Boolean);
@@ -1161,7 +1166,7 @@ function LateSummary({tasks,statuses,year,mi,dlYear,dlMi,holidays,team,cats}){
               <td style={{padding:"10px 12px"}}>
                 <span style={{padding:"2px 7px",borderRadius:4,fontSize:11,fontWeight:700,color:"#fff",background:tcol(t.s.owner_snapshot||t.owner,team),whiteSpace:"nowrap"}}>{ini(t.s.owner_snapshot||t.owner,team)}</span>
               </td>
-              <td style={{padding:"10px 12px",fontSize:12,color:"#374151",whiteSpace:"nowrap"}}>{ord(t.eff)} {MONTHS[dlMi].slice(0,3)}</td>
+              <td style={{padding:"10px 12px",fontSize:12,color:"#374151",whiteSpace:"nowrap"}}>{ord(t.eff.day)} {MONTHS[t.eff.mi].slice(0,3)}</td>
               <td style={{padding:"10px 12px",fontSize:12,color:"#374151",whiteSpace:"nowrap"}}>{t.completedDate}</td>
               <td style={{padding:"10px 12px"}}>
                 <span style={{padding:"3px 8px",borderRadius:20,fontSize:11,fontWeight:700,color:"#fff",background:t.daysLate>7?"#dc2626":t.daysLate>3?"#ea580c":"#f97316",whiteSpace:"nowrap"}}>+{t.daysLate} day{t.daysLate!==1?"s":""}</span>
@@ -1213,9 +1218,9 @@ function DeadlineManager({tasks,year,mi,dlYear,dlMi,holidays,getSt,patch,cats,te
         </div>
         {tasks.map(task=>{
           const val=getVal(task.id);const eff=getEff(task,val);const base=task.deadlineDay;
-          const effDate=new Date(dlYear,dlMi,eff);const dow=DOWS[effDate.getDay()];
-          const wknd=effDate.getDay()===0||effDate.getDay()===6;const isHol=mHols.some(h=>h.day===eff);
-          const moved=eff!==(val!==""&&val!=null?parseInt(val):base);const hasAdj=val!=="";
+          const effDt=effDate(eff);const dow=DOWS[effDt.getDay()];
+          const wknd=effDt.getDay()===0||effDt.getDay()===6;const isHol=mHols.some(h=>h.day===eff.day&&eff.mi===dlMi);
+          const moved=eff.day!==(val!==""&&val!=null?parseInt(val):base)||eff.mi!==dlMi;const hasAdj=val!=="";
           const isDirty=local[task.id]!==undefined;const isDone=getSt(task.id).ownerStatus==="DONE";
           return(
             <div key={task.id} style={{display:"grid",gridTemplateColumns:"minmax(200px,1fr) 80px 120px 150px 130px 80px",padding:"10px 18px",borderBottom:"1px solid #f1f5f9",alignItems:"center",background:isDirty?"#fefce8":isDone?"#f0fdf4":"#fff"}}>
@@ -1231,13 +1236,13 @@ function DeadlineManager({tasks,year,mi,dlYear,dlMi,holidays,getSt,patch,cats,te
                 {isDirty&&<div style={{fontSize:10,color:"#f59e0b",marginTop:2}}>unsaved</div>}
               </div>
               <div style={{textAlign:"center"}}>
-                <div style={{fontSize:14,fontWeight:700,color:moved?"#7c3aed":hasAdj?"#0891b2":"#1e293b"}}>{ord(eff)}</div>
-                <div style={{fontSize:11,color:"#94a3b8"}}>{MONTHS[dlMi].slice(0,3)} {dlYear}</div>
+                <div style={{fontSize:14,fontWeight:700,color:moved?"#7c3aed":hasAdj?"#0891b2":"#1e293b"}}>{ord(eff.day)}</div>
+                <div style={{fontSize:11,color:"#94a3b8"}}>{MONTHS[eff.mi].slice(0,3)} {eff.year}</div>
                 {moved&&<div style={{fontSize:10,color:"#7c3aed",fontWeight:600,marginTop:1}}>↑ auto-skipped</div>}
               </div>
               <div style={{textAlign:"center"}}>
                 <span style={{display:"inline-block",padding:"4px 10px",borderRadius:20,fontSize:12,fontWeight:700,background:wknd||isHol?"#fee2e2":"#dcfce7",color:wknd||isHol?"#dc2626":"#166534"}}>{dow} {isHol?"🎌":wknd?"⛔":"✓"}</span>
-                {(wknd||isHol)&&<div style={{fontSize:10,color:"#dc2626",marginTop:2}}>→ moved to {ord(eff)}</div>}
+                {(wknd||isHol)&&<div style={{fontSize:10,color:"#dc2626",marginTop:2}}>→ moved to {ord(eff.day)}</div>}
               </div>
               <div style={{textAlign:"center"}}>
                 {hasAdj?<button style={{...S.smBtn,color:"#dc2626",borderColor:"#fca5a5",fontSize:11}} onClick={()=>resetTask(task.id)}>Reset</button>:<span style={{fontSize:11,color:"#cbd5e1"}}>—</span>}
@@ -1270,8 +1275,8 @@ function StatusModal({task,getSt,patch,onClose,cats,dlYear,dlMi,holidays}){
             <span style={{fontSize:11,fontWeight:700,color:"#fff",padding:"2px 8px",borderRadius:4,textTransform:"uppercase",background:cc(task.category,cats)}}>{task.category}</span>
             <div style={{fontSize:16,fontWeight:700,marginTop:8}}>{task.name}</div>
             <div style={{fontSize:12,color:"#64748b",marginTop:3}}>
-              Base: <strong>{ord(task.deadlineDay)}</strong> · Effective: <strong style={{color:eff!==task.deadlineDay?"#7c3aed":"#374151"}}>{ord(eff)} {MONTHS[dlMi].slice(0,3)} {dlYear}</strong>
-              {eff!==task.deadlineDay&&<span style={{color:"#7c3aed"}}> (adjusted for weekends/holidays)</span>}
+              Base: <strong>{ord(task.deadlineDay)}</strong> · Effective: <strong style={{color:eff.day!==task.deadlineDay||eff.mi!==dlMi?"#7c3aed":"#374151"}}>{ord(eff.day)} {MONTHS[eff.mi].slice(0,3)} {eff.year}</strong>
+              {(eff.day!==task.deadlineDay||eff.mi!==dlMi)&&<span style={{color:"#7c3aed"}}> (adjusted for weekends/holidays)</span>}
             </div>
           </div>
           <button style={S.xBtn} onClick={closeGuarded}>✕</button>

@@ -333,6 +333,61 @@ async function sbPatchStatus(year,mi,taskId,patch){
   if(error){ console.error('sbPatchStatus failed:',error); throw error; }
 }
 
+
+// ── PER-MONTH TASKS ───────────────────────────────────────────────────────────
+// Every closing month keeps its OWN copy of the task list (mt_month_tasks): name, category, owner,
+// reviewer, start day, deadline. mt_config('tasks') is only the TEMPLATE used to create a new month.
+// Editing tasks never touches a past month unless you explicitly confirm it.
+const TASK_FIELDS=['name','category','owner','reviewer','startDay','deadlineDay'];
+const rowToTask=r=>({id:Number(r.task_id),name:r.name,category:r.category,owner:r.owner,reviewer:r.reviewer||'',startDay:r.start_day,deadlineDay:r.deadline_day});
+const taskToRow=(y,m,t,i)=>({year:y,month:m,task_id:t.id,name:t.name,category:t.category,owner:t.owner,reviewer:t.reviewer||'',start_day:t.startDay,deadline_day:t.deadlineDay,sort_order:i+1,updated_at:new Date().toISOString()});
+const monthIdx=key=>{const [y,m]=key.split('-').map(Number);return y*12+m;};
+async function sbLoadMonthTasks(year){
+  const {data,error}=await db.from('mt_month_tasks').select('*').eq('year',year).order('sort_order',{ascending:true});
+  if(error){console.error('mt_month_tasks load failed:',error);return null;}   // null = could not load (not "no tasks")
+  const out={};
+  (data||[]).forEach(r=>{const k=`${r.year}-${r.month}`;(out[k]=out[k]||[]).push(rowToTask(r));});
+  return out;
+}
+async function sbSaveMonthTasks(y,m,arr,removedIds){
+  if(removedIds&&removedIds.length){
+    const {error}=await db.from('mt_month_tasks').delete().eq('year',y).eq('month',m).in('task_id',removedIds);
+    if(error) throw error;
+  }
+  if(arr.length){
+    const {error}=await db.from('mt_month_tasks').upsert(arr.map((t,i)=>taskToRow(y,m,t,i)),{onConflict:'year,month,task_id'});
+    if(error) throw error;
+  }
+}
+// Pure planner: given the edited list of the SELECTED month, work out what changes where.
+//   scope 'forward' -> selected month + every later existing month + the template (used for new months)
+//   scope 'month'   -> selected month only (template untouched)
+function planTaskChange({cur,next,mtasks,tpl,scope,selKey}){
+  const curById=new Map(cur.map(t=>[t.id,t]));
+  const nextIds=new Set(next.map(t=>t.id));
+  const removedIds=cur.filter(t=>!nextIds.has(t.id)).map(t=>t.id);
+  const added=next.filter(t=>!curById.has(t.id));
+  const changes=new Map();
+  next.forEach(t=>{const o=curById.get(t.id);if(!o)return;const d={};TASK_FIELDS.forEach(f=>{if((t[f]??'')!==(o[f]??''))d[f]=t[f];});if(Object.keys(d).length)changes.set(t.id,d);});
+  const keptCur=cur.filter(t=>nextIds.has(t.id)).map(t=>t.id).join();
+  const keptNext=next.filter(t=>curById.has(t.id)).map(t=>t.id).join();
+  if(!removedIds.length&&!added.length&&!changes.size&&keptCur===keptNext) return null;
+  const order=new Map(next.map((t,i)=>[t.id,i]));
+  const rmSet=new Set(removedIds);
+  const applyTo=arr=>{
+    let out=arr.filter(t=>!rmSet.has(t.id)).map(t=>changes.has(t.id)?{...t,...changes.get(t.id)}:t);
+    added.forEach(t=>{if(!out.some(x=>x.id===t.id))out.push({...t});});
+    return out.map((t,i)=>({t,k:order.has(t.id)?order.get(t.id):1e9+i})).sort((a,b)=>a.k-b.k).map(x=>x.t);
+  };
+  const selIdx=monthIdx(selKey);
+  const keys=[];
+  if(mtasks[selKey]||scope==='month') keys.push(selKey);
+  if(scope==='forward') Object.keys(mtasks).forEach(k=>{if(monthIdx(k)>selIdx)keys.push(k);});
+  const months={};
+  keys.forEach(k=>{months[k]=applyTo(mtasks[k]||tpl);});
+  return {removedIds,months,tpl:scope==='forward'?applyTo(tpl):null};
+}
+
 // ── APP ───────────────────────────────────────────────────────────────────────
 function App(){
   const today=new Date();
@@ -341,7 +396,9 @@ function App(){
   const [syncLabel,  setSyncLabel] =useState('Connecting...');
   const [year,       setYear]      =useState(today.getFullYear());
   const [mi,         setMi]        =useState(today.getMonth());
-  const [tasks,      setTasksRaw]  =useState([]);
+  const [tpl,        setTplRaw]    =useState([]);      // template (mt_config 'tasks') - used to create new months
+  const [mtasks,     setMtasks]    =useState({});      // per-month task lists: 'YYYY-M' -> [tasks]
+  const [scope,      setScope]     =useState('forward'); // where task edits apply
   const [statuses,   setStatuses]  =useState({});
   const [team,       setTeamRaw]   =useState(DEFAULT_TEAM);
   const [holidays,   setHolRaw]    =useState({});
@@ -356,6 +413,10 @@ function App(){
   const [toast,      setToast]     =useState(null);
   const [logoErr,    setLogoErr]   =useState(false);
   const toastTimer=useRef(null);
+  const matRef=useRef({});
+  const mtTimer=useRef(null);
+  const tasksFor=(m,y=year)=>mtasks[`${y}-${m}`]||tpl;   // tasks of any month (template if that month has no copy yet)
+  const tasks=tasksFor(mi,year);                          // tasks of the month being viewed
 
   const showToast=(msg,type='info')=>{setToast({msg,type});clearTimeout(toastTimer.current);toastTimer.current=setTimeout(()=>setToast(null),3500);};
 
@@ -366,7 +427,7 @@ function App(){
       try{
         const cfg=await sbLoad();
         if(cfg){
-          setTasksRaw(cfg.tasks||[]);   // tasks come only from Supabase
+          setTplRaw(cfg.tasks||[]);   // template comes only from Supabase
           if(cfg.team.length>0)  setTeamRaw(cfg.team);
           else { setTeamRaw(DEFAULT_TEAM); await sbSave('team',DEFAULT_TEAM); }
           if(cfg.cats.length>0)  setCatsRaw(cfg.cats);
@@ -375,6 +436,8 @@ function App(){
         }
         const sts=await sbLoadAllStatuses(today.getFullYear());
         setStatuses(sts);
+        const mt0=await sbLoadMonthTasks(today.getFullYear());
+        if(mt0) setMtasks(mt0); else showToast('Per-month tasks unavailable - run mt_supabase_setup.sql in Supabase','error');
         setSyncLabel('Live');
       }catch(e){
         console.error(e);
@@ -393,6 +456,8 @@ function App(){
       // Load full year so all 12 months show correct progress in dashboard
       const sts=await sbLoadAllStatuses(year);
       setStatuses(sts);
+      const mt1=await sbLoadMonthTasks(year);
+      if(mt1) setMtasks(mt1);
       setSyncing(false);setSyncLabel('Live');
     })();
   },[year,ready]);
@@ -411,18 +476,58 @@ function App(){
     const ch2=db.channel('cfg').on('postgres_changes',{event:'*',schema:'public',table:'mt_config'},(p)=>{
       const r=p.new;if(!r)return;
       try{
-        if(r.key==='tasks')    setTasksRaw(JSON.parse(r.value));
+        if(r.key==='tasks')    setTplRaw(JSON.parse(r.value));
         if(r.key==='team')     setTeamRaw(JSON.parse(r.value));
         if(r.key==='cats')     setCatsRaw(JSON.parse(r.value));
         if(r.key==='holidays') setHolRaw(JSON.parse(r.value));
       }catch(e){}
       setSyncLabel('Live ✓');
     }).subscribe();
-    return()=>{db.removeChannel(ch1);db.removeChannel(ch2);};
+    const ch3=db.channel('mtt').on('postgres_changes',{event:'*',schema:'public',table:'mt_month_tasks'},(p)=>{
+      const r=p.new||p.old; if(!r||r.year!==year)return;
+      clearTimeout(mtTimer.current);
+      mtTimer.current=setTimeout(async()=>{const mt=await sbLoadMonthTasks(year);if(mt)setMtasks(mt);setSyncLabel('Live ✓');},400);
+    }).subscribe();
+    return()=>{db.removeChannel(ch1);db.removeChannel(ch2);db.removeChannel(ch3);};
   },[year,mi,ready]);
 
+  // ── Create this month's own task list the first time it is opened ───────────
+  // Only last month + this month are auto-created (from the template); older/future months are never invented.
+  useEffect(()=>{
+    if(!ready||tpl.length===0)return;
+    const key=`${year}-${mi}`;
+    if(mtasks[key]||matRef.current[key])return;
+    const nowIdx=today.getFullYear()*12+today.getMonth(), idx=year*12+mi;
+    if(idx<nowIdx-1||idx>nowIdx)return;
+    matRef.current[key]=true;
+    (async()=>{
+      try{
+        const {error}=await db.from('mt_month_tasks').upsert(tpl.map((t,i)=>taskToRow(year,mi,t,i)),{onConflict:'year,month,task_id',ignoreDuplicates:true});
+        if(error) throw error;
+        const mt=await sbLoadMonthTasks(year); if(mt) setMtasks(mt);
+      }catch(e){console.error('Could not create month tasks:',e);}
+    })();
+  },[ready,year,mi,mtasks,tpl]);
+
   // ── Setters that also save to Supabase ──────────────────────────────────────
-  const setTasks=useCallback(async(v)=>{const n=typeof v==='function'?v(tasks):v;setTasksRaw(n);await sbSave('tasks',n);},[tasks]);
+  // Task edits: applied to THIS month (and, with scope 'forward', later months + the template). Past months stay frozen.
+  const setTasks=async(v)=>{
+    const next=typeof v==='function'?v(tasks):v;
+    const selKey=`${year}-${mi}`;
+    const plan=planTaskChange({cur:tasks,next,mtasks,tpl,scope,selKey});
+    if(!plan) return;
+    const isPast=monthIdx(selKey)<today.getFullYear()*12+today.getMonth()-1;
+    if(isPast&&!window.confirm(`${MONTHS[mi]} ${year} is a past month. This edits its history${scope==='forward'?' and every later month':''}. Continue?`)) return;
+    setMtasks(prev=>({...prev,...plan.months}));
+    if(plan.tpl) setTplRaw(plan.tpl);
+    try{
+      for(const k of Object.keys(plan.months)){const [y,m]=k.split('-').map(Number);await sbSaveMonthTasks(y,m,plan.months[k],plan.removedIds);}
+      if(plan.tpl) await sbSave('tasks',plan.tpl);
+    }catch(err){
+      showToast(`Save failed - task change was NOT stored (${err.message||'unknown error'})`,'error');
+      const mt=await sbLoadMonthTasks(year); if(mt) setMtasks(mt);
+    }
+  };
   const setTeam =useCallback(async(v)=>{setTeamRaw(v);await sbSave('team',v);},[]);
   const setCats =useCallback(async(v)=>{setCatsRaw(v);await sbSave('cats',v);},[]);
   const setHolidays=useCallback(async(v)=>{setHolRaw(v);await sbSave('holidays',v);},[]);
@@ -485,7 +590,7 @@ function App(){
     showToast(t.id?'Task updated ✓':'Task added ✓','success');
   };
   const deleteTask=async id=>{
-    if(!window.confirm("Delete this task?"))return;
+    if(!window.confirm(`Delete this task from ${MONTHS[mi]} ${year}${scope==='forward'?' and all later months':''}? Earlier months keep it.`))return;
     await setTasks(tasks.filter(x=>x.id!==id));
     showToast('Task deleted');
   };
@@ -497,13 +602,14 @@ function App(){
     const hdrs=["#","Task","Category","Owner","Reviewer","Base Deadline","Effective Deadline","Owner Status","Reviewer Status","Completion Date","Notes"];
     const rows=tasks.map((t,i)=>{
       const st=getSt(t.id);const eff=effD(t);
-      return[i+1,t.name,t.category,st.ownerName||t.owner,st.reviewerName||t.reviewer,fmtDeadline(t.deadlineDay),`${DOWS[eff.day?effDate(eff).getDay():0]} ${ord(eff.day)} ${MONTHS[eff.mi]} ${eff.year}`,st.ownerStatus||'Not Started',st.reviewerStatus||'Not Started',st.completionDate||'',st.notes||''];
+      return[i+1,t.name,t.category,t.owner,t.reviewer,fmtDeadline(t.deadlineDay),`${DOWS[eff.day?effDate(eff).getDay():0]} ${ord(eff.day)} ${MONTHS[eff.mi]} ${eff.year}`,st.ownerStatus||'Not Started',st.reviewerStatus||'Not Started',st.completionDate||'',st.notes||''];
     });
     const ws=XLSX.utils.aoa_to_sheet([[`MarineTeknik Monthly Close — ${mName} ${year} (Deadlines in ${MONTHS[dlMi]} ${dlYear})`],[],[`Generated: ${new Date().toLocaleString()}`],[],hdrs,...rows]);
     ws['!cols']=[{wch:4},{wch:52},{wch:22},{wch:24},{wch:24},{wch:14},{wch:26},{wch:14},{wch:14},{wch:16},{wch:40}];
     XLSX.utils.book_append_sheet(wb,ws,`${mName} ${year}`);
     const yrHdrs=["Task","Category","Owner",...MONTHS.map(m=>m.slice(0,3))];
-    const yrRows=tasks.map(t=>{const r=[t.name,t.category,t.owner];MONTHS.forEach((_,i2)=>{const s=statuses[`${year}-${i2}-${t.id}`];r.push(s?.owner_status||'');});return r;});
+    const seenT=new Map(); [mi,...MONTHS.map((_,i2)=>i2)].forEach(i2=>tasksFor(i2).forEach(t=>{if(!seenT.has(t.id))seenT.set(t.id,t);}));
+    const yrRows=[...seenT.values()].map(t=>{const r=[t.name,t.category,t.owner];MONTHS.forEach((_,i2)=>{const s=statuses[`${year}-${i2}-${t.id}`];r.push(s?.owner_status||'');});return r;});  // Owner = owner in the month you export
     const wsYr=XLSX.utils.aoa_to_sheet([[`FY${year} Summary`],[],yrHdrs,...yrRows]);
     wsYr['!cols']=[{wch:52},{wch:22},{wch:24},...MONTHS.map(()=>({wch:8}))];
     XLSX.utils.book_append_sheet(wb,wsYr,`FY${year} Summary`);
@@ -606,7 +712,7 @@ function App(){
           </select>
           <select style={S.sel} value={fOwner} onChange={e=>setFOwner(e.target.value)}>
             <option value="All">All Owners</option>
-            {team.map(m=><option key={m.name} value={m.name}>{m.initials} – {m.name.split(" ")[0]}</option>)}
+            {team.filter(m=>m.active!==false||tasks.some(t=>t.owner===m.name)).map(m=><option key={m.name} value={m.name}>{m.initials} – {m.name.split(" ")[0]}</option>)}
           </select>
           <button style={S.addBtn} onClick={()=>setEditTask(false)}>+ Add Task</button>
           <button style={S.holBtn} onClick={()=>setHolOpen(true)}>🎌 Holidays</button>
@@ -628,13 +734,13 @@ function App(){
             ?<EmptyState onAdd={()=>setEditTask(false)} onSettings={()=>setView("settings")}/>
             :<ChecklistView tasks={filtered} getSt={getSt} patch={patch} effD={effD} team={team} cats={cats} dlYear={dlYear} dlMi={dlMi} isCur={isCur} today={today} setStatusTask={setStatusTask} setEditTask={setEditTask} deleteTask={deleteTask}/>
         )}
-        {view==="dashboard"&&<DashboardView tasks={tasks} statuses={statuses} year={year} mi={mi} dlYear={dlYear} dlMi={dlMi} getSt={getSt} effD={effD} team={team} cats={cats} holidays={holidays} patch={patch}/>}
-        {view==="settings"&&<SettingsView team={team} setTeam={setTeam} tasks={tasks} setTasks={setTasks} cats={cats} setCats={setCats} holidays={holidays} setHolidays={setHolidays} year={year} mi={mi} dlYear={dlYear} dlMi={dlMi} setEditTask={setEditTask} deleteTask={deleteTask}/>}
+        {view==="dashboard"&&<DashboardView tasks={tasks} statuses={statuses} year={year} mi={mi} dlYear={dlYear} dlMi={dlMi} getSt={getSt} effD={effD} team={team} cats={cats} holidays={holidays} patch={patch} tasksFor={tasksFor}/>}
+        {view==="settings"&&<SettingsView team={team} setTeam={setTeam} tasks={tasks} setTasks={setTasks} cats={cats} setCats={setCats} holidays={holidays} setHolidays={setHolidays} year={year} mi={mi} dlYear={dlYear} dlMi={dlMi} setEditTask={setEditTask} deleteTask={deleteTask} scope={scope} setScope={setScope}/>}
       </div>
 
       {/* MODALS */}
       {statusTask&&<StatusModal task={statusTask} getSt={getSt} patch={patch} onClose={()=>setStatusTask(null)} cats={cats} dlYear={dlYear} dlMi={dlMi} holidays={holidays}/>}
-      {editTask!==null&&<EditTaskModal task={editTask||null} onClose={()=>setEditTask(null)} onSave={saveTask} onDelete={editTask?()=>{deleteTask(editTask.id);setEditTask(null);}:null} team={team} cats={cats} setCats={setCats}/>}
+      {editTask!==null&&<EditTaskModal task={editTask||null} onClose={()=>setEditTask(null)} onSave={saveTask} onDelete={editTask?()=>{deleteTask(editTask.id);setEditTask(null);}:null} team={team} cats={cats} setCats={setCats} scope={scope} setScope={setScope} mi={mi} year={year}/>}
       {holOpen&&<HolidayModal year={dlYear} mi={dlMi} holidays={holidays} setHolidays={setHolidays} onClose={()=>setHolOpen(false)} closingMonth={MONTHS[mi]}/>}
       {yrOpen&&<YearPickModal year={year} mi={mi} onSelect={(y,m)=>{setYear(y);setMi(m);setYrOpen(false);}} onClose={()=>setYrOpen(false)}/>}
 
@@ -650,7 +756,7 @@ function EmptyState({onAdd,onSettings}){
     <div style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",minHeight:360,gap:16,textAlign:"center"}}>
       <div style={{fontSize:56}}>📋</div>
       <div style={{fontSize:22,fontWeight:800,color:"#1e293b"}}>No tasks yet</div>
-      <div style={{fontSize:15,color:"#64748b",maxWidth:400}}>No tasks found in Supabase. Run mt_supabase_setup.sql in the Supabase SQL editor to load the tasks, or add tasks manually.</div>
+      <div style={{fontSize:15,color:"#64748b",maxWidth:400}}>No tasks found in Supabase. Run mt_supabase_setup.sql in the Supabase SQL editor, or add tasks manually.</div>
       <div style={{display:"flex",gap:12}}>
         <button style={{...S.addBtn,padding:"10px 22px",fontSize:15}} onClick={onAdd}>+ Add Task</button>
         <button style={{...S.cancelBtn,padding:"10px 22px",fontSize:15}} onClick={onSettings}>⚙ Settings</button>
@@ -705,7 +811,7 @@ function ChecklistView({tasks,getSt,patch,effD,team,cats,dlYear,dlMi,isCur,today
                       {wasLate&&<span style={{marginLeft:8,fontSize:10,fontWeight:700,color:"#ea580c",background:"#fff7ed",border:"1px solid #fed7aa",borderRadius:4,padding:"1px 5px",textDecoration:"none",display:"inline-block"}}>LATE</span>}
                     </div>
                     <div style={{display:"flex",alignItems:"center",gap:8,marginTop:3,flexWrap:"wrap"}}>
-                      <span title={st.ownerName&&st.ownerName!==task.owner?`Owned by ${st.ownerName} this month (currently ${task.owner})`:undefined} style={{padding:"2px 7px",borderRadius:4,fontSize:11,fontWeight:700,color:"#fff",background:tcol(st.ownerName||task.owner,team),flexShrink:0}}>{ini(st.ownerName||task.owner,team)}</span>
+                      <span style={{padding:"2px 7px",borderRadius:4,fontSize:11,fontWeight:700,color:"#fff",background:tcol(task.owner,team),flexShrink:0}}>{ini(task.owner,team)}</span>
                       {st.notes&&<span title={st.notes} style={{fontSize:11,cursor:"help"}}>📝</span>}
                     </div>
                   </div>
@@ -824,20 +930,21 @@ function MiniDrop({label,value,onChange,disabled}){
 }
 
 // ── DASHBOARD ─────────────────────────────────────────────────────────────────
-function DashboardView({tasks,statuses,year,mi,dlYear,dlMi,getSt,effD,team,cats,holidays,patch}){
+function DashboardView({tasks,statuses,year,mi,dlYear,dlMi,getSt,effD,team,cats,holidays,patch,tasksFor}){
   const [tab,setTab]=useState("overview");
   const today=new Date();
   const isCur=today.getFullYear()===dlYear&&today.getMonth()===dlMi;
   const catNames=[...new Set(tasks.map(t=>t.category))];
   const mStats=MONTHS.map((m,i)=>{
-    const tot=tasks.length;
+    const mt=tasksFor(i);                       // that month's OWN task list
+    const tot=mt.length;
     const dlMiI = i===11 ? 0 : i+1;
     const dlYrI = i===11 ? year+1 : year;
-    const dn=tasks.filter(t=>{
+    const dn=mt.filter(t=>{
       const s=statuses[`${year}-${i}-${t.id}`]||{};
       return s.owner_status==="DONE"||s.owner_status==="N/A";
     }).length;
-    const late=tasks.filter(t=>{
+    const late=mt.filter(t=>{
       const s=statuses[`${year}-${i}-${t.id}`]||{};
       if(!s.completion_date) return false;
       const eff=calcEffDay(t.deadlineDay,s.adjusted_deadline??null,dlYrI,dlMiI,holidays);
@@ -924,14 +1031,14 @@ function DashboardView({tasks,statuses,year,mi,dlYear,dlMi,getSt,effD,team,cats,
           <LateSummary tasks={tasks} statuses={statuses} year={year} mi={mi} dlYear={dlYear} dlMi={dlMi} holidays={holidays} team={team} cats={cats}/>
         </>
       )}
-      {tab==="manager"&&<ManagerView tasks={tasks} statuses={statuses} year={year} mi={mi} dlYear={dlYear} dlMi={dlMi} getSt={getSt} effD={effD} team={team} cats={cats} isCur={isCur} today={today}/>}
+      {tab==="manager"&&<ManagerView tasks={tasks} statuses={statuses} year={year} mi={mi} dlYear={dlYear} dlMi={dlMi} getSt={getSt} effD={effD} team={team} cats={cats} isCur={isCur} today={today} tasksFor={tasksFor}/>}
       {tab==="deadlines"&&<DeadlineManager tasks={tasks} year={year} mi={mi} dlYear={dlYear} dlMi={dlMi} holidays={holidays} getSt={getSt} patch={patch} cats={cats} team={team}/>}
     </div>
   );
 }
 
 // ── MANAGER VIEW ──────────────────────────────────────────────────────────────
-function ManagerView({tasks,statuses,year,mi,dlYear,dlMi,getSt,effD,team,cats,isCur,today}){
+function ManagerView({tasks,statuses,year,mi,dlYear,dlMi,getSt,effD,team,cats,isCur,today,tasksFor}){
   const [sel,setSel]=useState("All");
   const memberData=team.map(m=>{
     const myTasks=tasks.filter(t=>t.owner===m.name);
@@ -939,12 +1046,14 @@ function ManagerView({tasks,statuses,year,mi,dlYear,dlMi,getSt,effD,team,cats,is
   }).filter(m=>m.tasks.length>0);
 
   const yearRows=team.map(m=>{
-    const mt=tasks.filter(t=>t.owner===m.name);if(!mt.length)return null;
+    // each month is counted against whoever owned the task THAT month
     const months=MONTHS.map((_,i)=>{
+      const mt=tasksFor(i).filter(t=>t.owner===m.name);   // whoever owned it THAT month
       const tot=mt.length;
       const dn=mt.filter(t=>{const s=statuses[`${year}-${i}-${t.id}`]?.owner_status;return s==="DONE"||s==="N/A";}).length;
       return{done:dn,total:tot,pct:tot>0?Math.round(dn/tot*100):0};
     });
+    if(!months.some(x=>x.total>0))return null;
     return{...m,months};
   }).filter(Boolean);
 
@@ -1119,7 +1228,7 @@ function LateSummary({tasks,statuses,year,mi,dlYear,dlMi,holidays,team,cats}){
               <td style={{padding:"10px 12px",fontSize:13,fontWeight:600,color:"#1e293b",maxWidth:260,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{t.name}</td>
               <td style={{padding:"10px 12px"}}><span style={{padding:"2px 7px",borderRadius:4,fontSize:10,fontWeight:700,color:"#fff",background:cc(t.category,cats),whiteSpace:"nowrap"}}>{t.category}</span></td>
               <td style={{padding:"10px 12px"}}>
-                <span style={{padding:"2px 7px",borderRadius:4,fontSize:11,fontWeight:700,color:"#fff",background:tcol(t.s.owner_snapshot||t.owner,team),whiteSpace:"nowrap"}}>{ini(t.s.owner_snapshot||t.owner,team)}</span>
+                <span style={{padding:"2px 7px",borderRadius:4,fontSize:11,fontWeight:700,color:"#fff",background:tcol(t.owner,team),whiteSpace:"nowrap"}}>{ini(t.owner,team)}</span>
               </td>
               <td style={{padding:"10px 12px",fontSize:12,color:"#374151",whiteSpace:"nowrap"}}>{ord(t.eff.day)} {MONTHS[t.eff.mi].slice(0,3)}</td>
               <td style={{padding:"10px 12px",fontSize:12,color:"#374151",whiteSpace:"nowrap"}}>{t.completedDate}</td>
@@ -1274,10 +1383,10 @@ function StatusModal({task,getSt,patch,onClose,cats,dlYear,dlMi,holidays}){
 }
 
 // ── EDIT TASK MODAL ───────────────────────────────────────────────────────────
-function EditTaskModal({task,onClose,onSave,onDelete,team,cats,setCats}){
+function EditTaskModal({task,onClose,onSave,onDelete,team,cats,setCats,scope,setScope,mi,year}){
   const isNew=!task;
   const catNames=cats.map(c=>c.name);
-  const [form,setForm]=useState(task?{...task}:{name:"",owner:team[0]?.name||"",reviewer:team[0]?.name||"",startDay:1,deadlineDay:15,category:catNames[0]||""});
+  const [form,setForm]=useState(task?{...task}:{name:"",owner:(team.find(m=>m.active!==false)||team[0])?.name||"",reviewer:(team.find(m=>m.active!==false)||team[0])?.name||"",startDay:1,deadlineDay:15,category:catNames[0]||""});
   const [newCatMode,setNewCatMode]=useState(false);
   const [newCatName,setNewCatName]=useState("");
   const valid=form.name.trim()&&form.owner&&(form.deadlineDay===0||(form.deadlineDay>=1&&form.deadlineDay<=31));
@@ -1301,12 +1410,12 @@ function EditTaskModal({task,onClose,onSave,onDelete,team,cats,setCats}){
           <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}>
             <FRow label="Owner *">
               <select style={S.inp} value={form.owner} onChange={e=>setForm(p=>({...p,owner:e.target.value}))}>
-                {team.map(m=><option key={m.name} value={m.name}>{m.name}</option>)}
+                {team.filter(m=>m.active!==false||m.name===form.owner).map(m=><option key={m.name} value={m.name}>{m.name}</option>)}
               </select>
             </FRow>
             <FRow label="Reviewer">
               <select style={S.inp} value={form.reviewer} onChange={e=>setForm(p=>({...p,reviewer:e.target.value}))}>
-                {team.map(m=><option key={m.name} value={m.name}>{m.name}</option>)}
+                {team.filter(m=>m.active!==false||m.name===form.reviewer).map(m=><option key={m.name} value={m.name}>{m.name}</option>)}
               </select>
             </FRow>
           </div>
@@ -1331,7 +1440,12 @@ function EditTaskModal({task,onClose,onSave,onDelete,team,cats,setCats}){
         </div>
         <div style={{...S.mFtr,justifyContent:"space-between"}}>
           <div>{onDelete&&<button style={{...S.smBtn,color:"#dc2626",borderColor:"#fca5a5"}} onClick={onDelete}>🗑 Delete</button>}</div>
-          <div style={{display:"flex",gap:10}}>
+          <div style={{display:"flex",gap:10,alignItems:"center"}}>
+            <span style={{fontSize:11,color:"#64748b"}}>Apply to</span>
+              <select style={{...S.sel,fontSize:12}} value={scope} onChange={e=>setScope(e.target.value)} title="Where should this change apply?">
+                <option value="forward">{MONTHS[mi].slice(0,3)} {year} and all later months</option>
+                <option value="month">{MONTHS[mi].slice(0,3)} {year} only</option>
+              </select>
             <button style={S.cancelBtn} onClick={onClose}>Cancel</button>
             <button style={{...S.saveBtn,...(!valid?{opacity:.5,cursor:"not-allowed"}:{})}} disabled={!valid} onClick={handleSave}>{isNew?"Add Task":"Save Changes"}</button>
           </div>
@@ -1342,7 +1456,16 @@ function EditTaskModal({task,onClose,onSave,onDelete,team,cats,setCats}){
 }
 
 // ── SETTINGS VIEW ─────────────────────────────────────────────────────────────
-function SettingsView({team,setTeam,tasks,setTasks,cats,setCats,holidays,setHolidays,year,mi,dlYear,dlMi,setEditTask,deleteTask}){
+
+// Number input that commits on blur / Enter (not on every keystroke - each commit writes to Supabase)
+function NumCell({value,onCommit,style,...rest}){
+  const show=v=>(v===0||v==null)?"":String(v);
+  const [v,setV]=useState(show(value));
+  useEffect(()=>{setV(show(value));},[value]);
+  const commit=()=>{const n=parseInt(v);if(!n||n<1||n>31){setV(show(value));return;}if(n!==value)onCommit(n);};
+  return <input type="number" min="1" max="31" value={v} onChange={e=>setV(e.target.value)} onBlur={commit} onKeyDown={e=>{if(e.key==="Enter")e.target.blur();}} style={style} {...rest}/>;
+}
+function SettingsView({team,setTeam,tasks,setTasks,cats,setCats,holidays,setHolidays,year,mi,dlYear,dlMi,setEditTask,deleteTask,scope,setScope}){
   const [tab,setTab]=useState("tasks");
   const [filter,setFilter]=useState("");
   const catNames=[...new Set([...cats.map(c=>c.name),...tasks.map(t=>t.category)])];
@@ -1366,9 +1489,14 @@ function SettingsView({team,setTeam,tasks,setTasks,cats,setCats,holidays,setHoli
       <div style={{flex:1,display:"flex",flexDirection:"column",gap:16}}>
 
         {tab==="tasks"&&(
-          <SCard title="📋 Task Manager" sub={`${tasks.length} tasks — all changes sync live to Supabase.`}>
+          <SCard title="📋 Task Manager" sub={`${tasks.length} tasks in ${MONTHS[mi]} ${year} — each month keeps its own copy; past months are never changed by accident.`}>
             <div style={{display:"flex",gap:8,marginBottom:14,flexWrap:"wrap",alignItems:"center"}}>
               <input style={{...S.inp,flex:1,minWidth:180,padding:"7px 12px"}} placeholder="Search tasks…" value={filter} onChange={e=>setFilter(e.target.value)}/>
+              <span style={{fontSize:12,color:"#64748b"}}>Changes apply to</span>
+              <select style={{...S.sel,fontSize:12}} value={scope} onChange={e=>setScope(e.target.value)} title="Where should this change apply?">
+                <option value="forward">{MONTHS[mi].slice(0,3)} {year} and all later months</option>
+                <option value="month">{MONTHS[mi].slice(0,3)} {year} only</option>
+              </select>
               <button style={{...S.addBtn,height:36}} onClick={()=>setEditTask(false)}>+ Add Task</button>
             </div>
             {visible.length===0&&<div style={{textAlign:"center",padding:"30px",color:"#94a3b8"}}>No tasks. Click "+ Add Task".</div>}
@@ -1393,12 +1521,12 @@ function SettingsView({team,setTeam,tasks,setTasks,cats,setCats,holidays,setHoli
                       </div>
                       <div style={{textAlign:"center"}}>
                         <select style={{padding:"3px 6px",borderRadius:5,border:"1px solid #e2e8f0",fontSize:12,background:"#f8fafc",maxWidth:105,cursor:"pointer"}} value={task.owner} onChange={e=>setTasks(tasks.map(x=>x.id===task.id?{...x,owner:e.target.value}:x))}>
-                          {team.map(m=><option key={m.name} value={m.name}>{m.name.split(" ")[0]}</option>)}
+                          {team.filter(m=>m.active!==false||m.name===task.owner).map(m=><option key={m.name} value={m.name}>{m.name.split(" ")[0]}</option>)}
                         </select>
                       </div>
-                      <div style={{textAlign:"center"}}><input type="number" min="1" max="31" style={{width:52,padding:"3px 6px",borderRadius:5,border:"1px solid #e2e8f0",fontSize:12,textAlign:"center",background:"#f8fafc"}} value={task.startDay} onChange={e=>setTasks(tasks.map(x=>x.id===task.id?{...x,startDay:parseInt(e.target.value)||1}:x))}/></div>
+                      <div style={{textAlign:"center"}}><NumCell style={{width:52,padding:"3px 6px",borderRadius:5,border:"1px solid #e2e8f0",fontSize:12,textAlign:"center",background:"#f8fafc"}} value={task.startDay} onCommit={n=>setTasks(tasks.map(x=>x.id===task.id?{...x,startDay:n}:x))}/></div>
                       <div style={{textAlign:"center",display:"flex",flexDirection:"column",alignItems:"center",gap:2}}>
-                        <input type="number" min="1" max="31" disabled={task.deadlineDay===0} title={task.deadlineDay===0?"End of month":undefined} style={{width:52,padding:"3px 6px",borderRadius:5,border:"1px solid #e2e8f0",fontSize:12,textAlign:"center",background:task.deadlineDay===0?"#f1f5f9":"#f8fafc",opacity:task.deadlineDay===0?.5:1}} placeholder={task.deadlineDay===0?"EOM":""} value={task.deadlineDay===0?"":task.deadlineDay} onChange={e=>setTasks(tasks.map(x=>x.id===task.id?{...x,deadlineDay:parseInt(e.target.value)||1}:x))}/>
+                        <NumCell disabled={task.deadlineDay===0} title={task.deadlineDay===0?"End of month":undefined} style={{width:52,padding:"3px 6px",borderRadius:5,border:"1px solid #e2e8f0",fontSize:12,textAlign:"center",background:task.deadlineDay===0?"#f1f5f9":"#f8fafc",opacity:task.deadlineDay===0?.5:1}} placeholder={task.deadlineDay===0?"EOM":""} value={task.deadlineDay} onCommit={n=>setTasks(tasks.map(x=>x.id===task.id?{...x,deadlineDay:n}:x))}/>
                         <label style={{display:"flex",alignItems:"center",gap:2,fontSize:9,color:"#64748b",cursor:"pointer",whiteSpace:"nowrap"}}>
                           <input type="checkbox" style={{width:10,height:10}} checked={task.deadlineDay===0} onChange={e=>setTasks(tasks.map(x=>x.id===task.id?{...x,deadlineDay:e.target.checked?0:15}:x))}/>
                           EOM
@@ -1464,22 +1592,22 @@ function SettingsView({team,setTeam,tasks,setTasks,cats,setCats,holidays,setHoli
                   {isEd?(
                     <div style={{display:"flex",flexDirection:"column",gap:10}}>
                       <div style={{display:"grid",gridTemplateColumns:"1fr 100px",gap:10}}>
-                        <FRow label="Full Name"><input style={S.inp} value={editMem.name} onChange={e=>setEditMem(p=>({...p,name:e.target.value}))} autoFocus/></FRow>
+                        <FRow label="Full Name (locked - history uses it)"><input style={{...S.inp,background:"#f1f5f9",color:"#64748b"}} value={editMem.name} disabled/></FRow>
                         <FRow label="Initials"><input style={S.inp} value={editMem.initials} maxLength={3} onChange={e=>setEditMem(p=>({...p,initials:e.target.value.toUpperCase()}))}/></FRow>
                       </div>
                       <FRow label="Color"><div style={{display:"flex",gap:5,flexWrap:"wrap"}}>{tColors.map(c=><div key={c} onClick={()=>setEditMem(p=>({...p,color:c}))} style={{width:26,height:26,borderRadius:"50%",background:c,cursor:"pointer",border:editMem.color===c?"3px solid #0f172a":"2px solid transparent",flexShrink:0}}/>)}</div></FRow>
                       <div style={{display:"flex",gap:8}}>
-                        <button style={S.saveBtn} onClick={()=>{setTeam(team.map((x,j)=>j===editMem.idx?{name:editMem.name.trim(),initials:editMem.initials.trim().slice(0,3),color:editMem.color}:x));setEditMem(null);}}>Save</button>
+                        <button style={S.saveBtn} onClick={()=>{setTeam(team.map((x,j)=>j===editMem.idx?{...x,initials:editMem.initials.trim().slice(0,3),color:editMem.color}:x));setEditMem(null);}}>Save</button>
                         <button style={S.cancelBtn} onClick={()=>setEditMem(null)}>Cancel</button>
                       </div>
                     </div>
                   ):(
                     <div style={{display:"flex",alignItems:"center",gap:12}}>
                       <div style={{width:38,height:38,borderRadius:"50%",background:m.color,display:"flex",alignItems:"center",justifyContent:"center",color:"#fff",fontWeight:700,fontSize:13,flexShrink:0}}>{m.initials}</div>
-                      <div style={{flex:1}}><div style={{fontWeight:600,fontSize:14}}>{m.name}</div><div style={{fontSize:12,color:"#64748b"}}>{tc} task{tc!==1?"s":""} assigned</div></div>
+                      <div style={{flex:1,opacity:m.active===false?.55:1}}><div style={{fontWeight:600,fontSize:14}}>{m.name}{m.active===false&&<span style={{marginLeft:8,fontSize:10,fontWeight:700,color:"#92400e",background:"#fef3c7",borderRadius:4,padding:"1px 6px"}}>INACTIVE</span>}</div><div style={{fontSize:12,color:"#64748b"}}>{tc} task{tc!==1?"s":""} this month</div></div>
                       <div style={{display:"flex",gap:6}}>
                         <button style={S.smBtn} onClick={()=>setEditMem({idx:i,...m})}>Edit</button>
-                        <button style={{...S.smBtn,color:"#dc2626",borderColor:"#fca5a5"}} onClick={()=>{if(tc>0&&!window.confirm(`${m.name} owns ${tc} tasks. Remove anyway?`))return;setTeam(team.filter((_,j)=>j!==i));}}>Remove</button>
+                        <button style={m.active===false?{...S.smBtn,color:"#166534",borderColor:"#86efac"}:{...S.smBtn,color:"#dc2626",borderColor:"#fca5a5"}} onClick={()=>{if(m.active===false){setTeam(team.map((x,j)=>j===i?{...x,active:true}:x));return;}if(tc>0&&!window.confirm(`${m.name} still owns ${tc} task${tc!==1?"s":""} this month. Deactivate anyway? (Past months keep their name.)`))return;setTeam(team.map((x,j)=>j===i?{...x,active:false}:x));}}>{m.active===false?"Reactivate":"Deactivate"}</button>
                       </div>
                     </div>
                   )}

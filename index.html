@@ -40,7 +40,7 @@
 <!-- LOGIN -->
 <div id="login-screen" style="display:none;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;background-color:#072a4a;background-image:linear-gradient(120deg, rgba(4,20,38,0.78) 0%, rgba(7,42,74,0.72) 45%, rgba(7,42,74,0.55) 100%), url('assets/MT_Ship_Website_Cover_Card.png');background-size:cover;background-position:center;font-family:'DM Sans',sans-serif;padding:20px;">
   <div style="background:rgba(255,255,255,0.97);backdrop-filter:blur(6px);border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,0.35);padding:40px 36px;width:400px;max-width:100%;text-align:center;">
-    <img src="assets/logo.png" alt="MarineTeknik" style="height:76px;margin:0 auto 18px;display:block;" onerror="this.style.display='none';"/>
+    <img src="assets/icon-512.png" alt="MarineTeknik" style="height:76px;margin:0 auto 18px;display:block;" onerror="this.style.display='none';"/>
     <div style="font-size:20px;font-weight:800;color:#072a4a;margin-bottom:4px;">Monthly Closing</div>
     <div style="font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:1px;margin-bottom:28px;">Finance Team Access</div>
 
@@ -75,7 +75,7 @@
 <!-- SET PASSWORD (invite / recovery) -->
 <div id="setpwd-screen" style="display:none;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;background-color:#072a4a;background-image:linear-gradient(120deg, rgba(4,20,38,0.78) 0%, rgba(7,42,74,0.72) 45%, rgba(7,42,74,0.55) 100%), url('assets/MT_Ship_Website_Cover_Card.png');background-size:cover;background-position:center;font-family:'DM Sans',sans-serif;padding:20px;">
   <div style="background:rgba(255,255,255,0.97);backdrop-filter:blur(6px);border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,0.35);padding:40px 36px;width:400px;max-width:100%;text-align:center;">
-    <img src="assets/logo.png" alt="MarineTeknik" style="height:76px;margin:0 auto 18px;display:block;" onerror="this.style.display='none';"/>
+    <img src="assets/icon-512.png" alt="MarineTeknik" style="height:76px;margin:0 auto 18px;display:block;" onerror="this.style.display='none';"/>
     <div style="font-size:20px;font-weight:800;color:#072a4a;margin-bottom:4px;">Monthly Closing</div>
     <div style="font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:1px;margin-bottom:28px;">Set Your Password</div>
 
@@ -646,7 +646,7 @@ function App(){
       {/* HEADER */}
       <div style={S.hdr}>
         <div style={{display:"flex",alignItems:"center",gap:10,flexShrink:0}}>
-          {logoErr?<span style={{fontSize:24}}>⚓</span>:<img src="assets/logo.png" alt="MarineTeknik" style={{height:30,width:30,objectFit:"contain"}} onError={()=>setLogoErr(true)}/>}
+          {logoErr?<span style={{fontSize:24}}>⚓</span>:<img src="assets/icon-512.png" alt="MarineTeknik" style={{height:28,width:28,objectFit:"contain"}} onError={()=>setLogoErr(true)}/>}
           <div>
             <div style={{fontWeight:800,fontSize:16,letterSpacing:"-0.5px"}}>MarineTeknik</div>
             <div style={{fontSize:10,color:"#94a3b8",textTransform:"uppercase",letterSpacing:"0.5px"}}>Monthly Close Tracker</div>

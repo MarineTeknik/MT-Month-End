@@ -40,7 +40,7 @@
 <!-- LOGIN -->
 <div id="login-screen" style="display:none;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;background-color:#072a4a;background-image:linear-gradient(120deg, rgba(4,20,38,0.78) 0%, rgba(7,42,74,0.72) 45%, rgba(7,42,74,0.55) 100%), url('assets/MT_Ship_Website_Cover_Card.png');background-size:cover;background-position:center;font-family:'DM Sans',sans-serif;padding:20px;">
   <div style="background:rgba(255,255,255,0.97);backdrop-filter:blur(6px);border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,0.35);padding:40px 36px;width:400px;max-width:100%;text-align:center;">
-    <img src="assets/icon-512.png" alt="MarineTeknik" style="height:76px;margin:0 auto 18px;display:block;" onerror="this.style.display='none';"/>
+    <img src="assets/logo.png" alt="MarineTeknik" style="height:76px;margin:0 auto 18px;display:block;" onerror="this.style.display='none';"/>
     <div style="font-size:20px;font-weight:800;color:#072a4a;margin-bottom:4px;">Monthly Closing</div>
     <div style="font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:1px;margin-bottom:28px;">Finance Team Access</div>
 
@@ -75,7 +75,7 @@
 <!-- SET PASSWORD (invite / recovery) -->
 <div id="setpwd-screen" style="display:none;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;background-color:#072a4a;background-image:linear-gradient(120deg, rgba(4,20,38,0.78) 0%, rgba(7,42,74,0.72) 45%, rgba(7,42,74,0.55) 100%), url('assets/MT_Ship_Website_Cover_Card.png');background-size:cover;background-position:center;font-family:'DM Sans',sans-serif;padding:20px;">
   <div style="background:rgba(255,255,255,0.97);backdrop-filter:blur(6px);border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,0.35);padding:40px 36px;width:400px;max-width:100%;text-align:center;">
-    <img src="assets/icon-512.png" alt="MarineTeknik" style="height:76px;margin:0 auto 18px;display:block;" onerror="this.style.display='none';"/>
+    <img src="assets/logo.png" alt="MarineTeknik" style="height:76px;margin:0 auto 18px;display:block;" onerror="this.style.display='none';"/>
     <div style="font-size:20px;font-weight:800;color:#072a4a;margin-bottom:4px;">Monthly Closing</div>
     <div style="font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:1px;margin-bottom:28px;">Set Your Password</div>
 
@@ -646,7 +646,7 @@ function App(){
       {/* HEADER */}
       <div style={S.hdr}>
         <div style={{display:"flex",alignItems:"center",gap:10,flexShrink:0}}>
-          {logoErr?<span style={{fontSize:24}}>⚓</span>:<img src="assets/icon-512.png" alt="MarineTeknik" style={{height:28,width:28,objectFit:"contain"}} onError={()=>setLogoErr(true)}/>}
+          {logoErr?<span style={{fontSize:24}}>⚓</span>:<img src="assets/logo.png" alt="MarineTeknik" style={{height:30,width:30,objectFit:"contain"}} onError={()=>setLogoErr(true)}/>}
           <div>
             <div style={{fontWeight:800,fontSize:16,letterSpacing:"-0.5px"}}>MarineTeknik</div>
             <div style={{fontSize:10,color:"#94a3b8",textTransform:"uppercase",letterSpacing:"0.5px"}}>Monthly Close Tracker</div>
@@ -706,15 +706,17 @@ function App(){
           Closing <strong>{MONTHS[mi].slice(0,3)} {year}</strong> → Due <strong>{MONTHS[dlMi].slice(0,3)} {dlYear}</strong>
         </div>
         <div style={{marginLeft:"auto",display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}>
-          <select style={S.sel} value={fCat} onChange={e=>setFCat(e.target.value)}>
-            <option value="All">All Categories</option>
-            {catNames.map(c=><option key={c} value={c}>{c}</option>)}
-          </select>
-          <select style={S.sel} value={fOwner} onChange={e=>setFOwner(e.target.value)}>
-            <option value="All">All Owners</option>
-            {team.filter(m=>m.active!==false||tasks.some(t=>t.owner===m.name)).map(m=><option key={m.name} value={m.name}>{m.initials} – {m.name.split(" ")[0]}</option>)}
-          </select>
-          <button style={S.addBtn} onClick={()=>setEditTask(false)}>+ Add Task</button>
+          {view==="checklist"&&(<>
+            <select style={S.sel} value={fCat} onChange={e=>setFCat(e.target.value)}>
+              <option value="All">All Categories</option>
+              {catNames.map(c=><option key={c} value={c}>{c}</option>)}
+            </select>
+            <select style={S.sel} value={fOwner} onChange={e=>setFOwner(e.target.value)}>
+              <option value="All">All Owners</option>
+              {team.filter(m=>m.active!==false||tasks.some(t=>t.owner===m.name)).map(m=><option key={m.name} value={m.name}>{m.initials} – {m.name.split(" ")[0]}</option>)}
+            </select>
+            <button style={S.addBtn} onClick={()=>setEditTask(false)}>+ Add Task</button>
+          </>)}
           <button style={S.holBtn} onClick={()=>setHolOpen(true)}>🎌 Holidays</button>
         </div>
       </div>
@@ -1468,8 +1470,9 @@ function NumCell({value,onCommit,style,...rest}){
 function SettingsView({team,setTeam,tasks,setTasks,cats,setCats,holidays,setHolidays,year,mi,dlYear,dlMi,setEditTask,deleteTask,scope,setScope}){
   const [tab,setTab]=useState("tasks");
   const [filter,setFilter]=useState("");
+  const [ownerFilter,setOwnerFilter]=useState("All");
   const catNames=[...new Set([...cats.map(c=>c.name),...tasks.map(t=>t.category)])];
-  const visible=tasks.filter(t=>!filter.trim()||t.name.toLowerCase().includes(filter.toLowerCase()));
+  const visible=tasks.filter(t=>(!filter.trim()||t.name.toLowerCase().includes(filter.toLowerCase()))&&(ownerFilter==="All"||t.owner===ownerFilter));
   const moveTask=(id,dir)=>{const arr=[...tasks];const idx=arr.findIndex(t=>t.id===id);const to=idx+dir;if(to<0||to>=arr.length)return;[arr[idx],arr[to]]=[arr[to],arr[idx]];setTasks(arr);};
   const [newMem,setNewMem]=useState("");
   const [editMem,setEditMem]=useState(null);
@@ -1492,6 +1495,10 @@ function SettingsView({team,setTeam,tasks,setTasks,cats,setCats,holidays,setHoli
           <SCard title="📋 Task Manager" sub={`${tasks.length} tasks in ${MONTHS[mi]} ${year} — each month keeps its own copy; past months are never changed by accident.`}>
             <div style={{display:"flex",gap:8,marginBottom:14,flexWrap:"wrap",alignItems:"center"}}>
               <input style={{...S.inp,flex:1,minWidth:180,padding:"7px 12px"}} placeholder="Search tasks…" value={filter} onChange={e=>setFilter(e.target.value)}/>
+              <select style={{...S.sel,fontSize:12}} value={ownerFilter} onChange={e=>setOwnerFilter(e.target.value)}>
+                <option value="All">All Owners</option>
+                {team.filter(m=>m.active!==false||tasks.some(t=>t.owner===m.name)).map(m=><option key={m.name} value={m.name}>{m.initials} – {m.name.split(" ")[0]}</option>)}
+              </select>
               <span style={{fontSize:12,color:"#64748b"}}>Changes apply to</span>
               <select style={{...S.sel,fontSize:12}} value={scope} onChange={e=>setScope(e.target.value)} title="Where should this change apply?">
                 <option value="forward">{MONTHS[mi].slice(0,3)} {year} and all later months</option>
@@ -1499,7 +1506,7 @@ function SettingsView({team,setTeam,tasks,setTasks,cats,setCats,holidays,setHoli
               </select>
               <button style={{...S.addBtn,height:36}} onClick={()=>setEditTask(false)}>+ Add Task</button>
             </div>
-            {visible.length===0&&<div style={{textAlign:"center",padding:"30px",color:"#94a3b8"}}>No tasks. Click "+ Add Task".</div>}
+            {visible.length===0&&<div style={{textAlign:"center",padding:"30px",color:"#94a3b8"}}>{filter.trim()||ownerFilter!=="All"?"No tasks match your filters.":'No tasks. Click "+ Add Task".'}</div>}
             {visible.length>0&&(
               <>
                 <div style={{display:"grid",gridTemplateColumns:"28px minmax(180px,1fr) 110px 110px 80px 90px 80px",padding:"8px 10px",background:"#f8fafc",borderRadius:8,marginBottom:4,fontSize:11,fontWeight:700,color:"#64748b",textTransform:"uppercase",letterSpacing:"0.5px"}}>

@@ -706,15 +706,17 @@ function App(){
           Closing <strong>{MONTHS[mi].slice(0,3)} {year}</strong> → Due <strong>{MONTHS[dlMi].slice(0,3)} {dlYear}</strong>
         </div>
         <div style={{marginLeft:"auto",display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}>
-          <select style={S.sel} value={fCat} onChange={e=>setFCat(e.target.value)}>
-            <option value="All">All Categories</option>
-            {catNames.map(c=><option key={c} value={c}>{c}</option>)}
-          </select>
-          <select style={S.sel} value={fOwner} onChange={e=>setFOwner(e.target.value)}>
-            <option value="All">All Owners</option>
-            {team.filter(m=>m.active!==false||tasks.some(t=>t.owner===m.name)).map(m=><option key={m.name} value={m.name}>{m.initials} – {m.name.split(" ")[0]}</option>)}
-          </select>
-          <button style={S.addBtn} onClick={()=>setEditTask(false)}>+ Add Task</button>
+          {view==="checklist"&&(<>
+            <select style={S.sel} value={fCat} onChange={e=>setFCat(e.target.value)}>
+              <option value="All">All Categories</option>
+              {catNames.map(c=><option key={c} value={c}>{c}</option>)}
+            </select>
+            <select style={S.sel} value={fOwner} onChange={e=>setFOwner(e.target.value)}>
+              <option value="All">All Owners</option>
+              {team.filter(m=>m.active!==false||tasks.some(t=>t.owner===m.name)).map(m=><option key={m.name} value={m.name}>{m.initials} – {m.name.split(" ")[0]}</option>)}
+            </select>
+            <button style={S.addBtn} onClick={()=>setEditTask(false)}>+ Add Task</button>
+          </>)}
           <button style={S.holBtn} onClick={()=>setHolOpen(true)}>🎌 Holidays</button>
         </div>
       </div>

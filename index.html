@@ -599,13 +599,13 @@ function App(){
   const doExport=()=>{
     const wb=XLSX.utils.book_new();
     const mName=MONTHS[mi];
-    const hdrs=["#","Task","Category","Owner","Reviewer","Base Deadline","Effective Deadline","Owner Status","Reviewer Status","Completion Date","Notes"];
+    const hdrs=["#","Task","Category","Owner","Reviewer","Start Date","Base Deadline","Effective Deadline","Owner Status","Reviewer Status","Completion Date","Notes"];
     const rows=tasks.map((t,i)=>{
       const st=getSt(t.id);const eff=effD(t);
-      return[i+1,t.name,t.category,t.owner,t.reviewer,fmtDeadline(t.deadlineDay),`${DOWS[eff.day?effDate(eff).getDay():0]} ${ord(eff.day)} ${MONTHS[eff.mi]} ${eff.year}`,st.ownerStatus||'Not Started',st.reviewerStatus||'Not Started',st.completionDate||'',st.notes||''];
+      return[i+1,t.name,t.category,t.owner,t.reviewer,`${ord(t.startDay)} ${MONTHS[mi]} ${year}`,fmtDeadline(t.deadlineDay),`${DOWS[eff.day?effDate(eff).getDay():0]} ${ord(eff.day)} ${MONTHS[eff.mi]} ${eff.year}`,st.ownerStatus||'Not Started',st.reviewerStatus||'Not Started',st.completionDate||'',st.notes||''];
     });
     const ws=XLSX.utils.aoa_to_sheet([[`MarineTeknik Monthly Close — ${mName} ${year} (Deadlines in ${MONTHS[dlMi]} ${dlYear})`],[],[`Generated: ${new Date().toLocaleString()}`],[],hdrs,...rows]);
-    ws['!cols']=[{wch:4},{wch:52},{wch:22},{wch:24},{wch:24},{wch:14},{wch:26},{wch:14},{wch:14},{wch:16},{wch:40}];
+    ws['!cols']=[{wch:4},{wch:52},{wch:22},{wch:24},{wch:24},{wch:18},{wch:14},{wch:26},{wch:14},{wch:14},{wch:16},{wch:40}];
     XLSX.utils.book_append_sheet(wb,ws,`${mName} ${year}`);
     const yrHdrs=["Task","Category","Owner",...MONTHS.map(m=>m.slice(0,3))];
     const seenT=new Map(); [mi,...MONTHS.map((_,i2)=>i2)].forEach(i2=>tasksFor(i2).forEach(t=>{if(!seenT.has(t.id))seenT.set(t.id,t);}));

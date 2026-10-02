@@ -1752,7 +1752,6 @@ function SettingsView({team,setTeam,tasks,setTasks,cats,setCats,holidays,setHoli
 function HolidaysPanel({year,mi,dlYear,dlMi,holidays,setHolidays}){
   const [editingMi,setEditingMi]=useState(null);
   const [nd,setNd]=useState("");const [nn,setNn]=useState("");
-  const common={0:[{day:1,name:"New Year's Day"}],1:[{day:17,name:"Presidents Day"}],4:[{day:26,name:"Memorial Day"}],6:[{day:4,name:"Independence Day"}],8:[{day:1,name:"Labor Day"}],10:[{day:11,name:"Veterans Day"},{day:27,name:"Thanksgiving"}],11:[{day:25,name:"Christmas Day"}]};
 
   const addHol=(mIdx)=>{
     const d=parseInt(nd);if(!d||d<1||d>31||!nn.trim())return;
@@ -1779,7 +1778,7 @@ function HolidaysPanel({year,mi,dlYear,dlMi,holidays,setHolidays}){
         const hs=((holidays||{})[key])||[];
         const isOpen=editingMi===i;
         const isDlMonth=i===dlMi;
-        const sugg=(common[i]||[]).filter(s=>!hs.some(h=>h.name===s.name));
+        const sugg=(DEFAULT_HOLIDAYS[`${hYear}-${i}`]||[]).filter(s=>!hs.some(h=>h.name===s.name));
         return(
           <div key={i} style={{borderRadius:8,marginBottom:6,border:isOpen?"2px solid #3b82f6":isDlMonth?"1px solid #bfdbfe":"1px solid #e2e8f0",overflow:"hidden"}}>
             <div style={{display:"flex",alignItems:"center",gap:12,padding:"10px 14px",background:isOpen?"#eff6ff":isDlMonth?"#f8faff":"#f8fafc",cursor:"pointer"}} onClick={()=>setEditingMi(isOpen?null:i)}>
@@ -1835,8 +1834,7 @@ function HolidayModal({year,mi,holidays,setHolidays,onClose,closingMonth}){
   const [list,setList]=useState([...((holidays||{})[key]||[])]);
   const [nd,setNd]=useState("");const [nn,setNn]=useState("");
   const add=()=>{const d=parseInt(nd);if(!d||d<1||d>31||!nn.trim()||list.some(h=>h.day===d))return;setList(p=>[...p,{day:d,name:nn.trim()}].sort((a,b)=>a.day-b.day));setNd("");setNn("");};
-  const common={0:[{day:1,name:"New Year's Day"}],1:[{day:17,name:"Presidents Day"}],4:[{day:26,name:"Memorial Day"}],6:[{day:4,name:"Independence Day"}],8:[{day:1,name:"Labor Day"}],10:[{day:11,name:"Veterans Day"},{day:27,name:"Thanksgiving"}],11:[{day:25,name:"Christmas Day"}]};
-  const sugg=(common[mi]||[]).filter(s=>!list.some(h=>h.name===s.name));
+  const sugg=(DEFAULT_HOLIDAYS[key]||[]).filter(s=>!list.some(h=>h.name===s.name));
   return(
     <Overlay onClose={onClose}>
       <div style={{...S.modal,maxWidth:480}}>

@@ -745,9 +745,7 @@ function App(){
 
   if(!ready) return(
     <div className="fade-in" style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",minHeight:"100vh",gap:10,background:"#223A5E"}}>
-      <video autoPlay loop muted playsInline style={{height:220,width:220}}>
-        <source src="assets/loading.mp4" type="video/mp4"/>
-      </video>
+      <img src="assets/logo.png" alt="MarineTeknik" style={{height:96,width:96,objectFit:"contain",animation:"pulse 1.6s ease-in-out infinite"}}/>
       <div style={{color:"#F3F8FD",fontSize:18,fontWeight:700,marginTop:4}}>MarineTeknik</div>
       <div style={{color:"#4D79A8",fontSize:12,textTransform:"uppercase",letterSpacing:"1px",marginBottom:8}}>Monthly Closing</div>
       <div style={{color:"#6E9ECC",fontSize:13}}>Loading...</div>

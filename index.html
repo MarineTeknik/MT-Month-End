@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
   <title>MarineTeknik – Monthly Close Tracker</title>
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#072a4a">
+  <meta name="theme-color" content="#223A5E">
   <link rel="icon" href="assets/favicon-32.png">
   <link rel="apple-touch-icon" href="assets/icon-180.png">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
@@ -16,14 +16,14 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
   <style>
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-    body{font-family:'DM Sans','Segoe UI',sans-serif;background:#f1f5f9;color:#0f172a}
+    body{font-family:'DM Sans','Segoe UI',sans-serif;background:#F3F8FD;color:#223A5E}
     select,input,button,textarea{font-family:inherit}
     ::-webkit-scrollbar{width:6px;height:6px}
-    ::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}
-    .trow:hover{background:#f8fafc !important}
-    input:focus,select:focus,textarea:focus{outline:2px solid #3b82f6;outline-offset:1px}
+    ::-webkit-scrollbar-thumb{background:#9FC0E3;border-radius:3px}
+    .trow:hover{background:#F3F8FD !important}
+    input:focus,select:focus,textarea:focus{outline:2px solid #355982;outline-offset:1px}
     @keyframes spin{to{transform:rotate(360deg)}}
-    .spinner{width:36px;height:36px;border:3px solid #e2e8f0;border-top-color:#3b82f6;border-radius:50%;animation:spin .7s linear infinite}
+    .spinner{width:36px;height:36px;border:3px solid #D0E1F2;border-top-color:#355982;border-radius:50%;animation:spin .7s linear infinite}
     @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
     .live-dot{width:7px;height:7px;border-radius:50%;background:#10b981;animation:pulse 2s infinite;display:inline-block}
     @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -38,60 +38,60 @@
 </script>
 
 <!-- LOGIN -->
-<div id="login-screen" style="display:none;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;background-color:#072a4a;background-image:linear-gradient(120deg, rgba(4,20,38,0.78) 0%, rgba(7,42,74,0.72) 45%, rgba(7,42,74,0.55) 100%), url('assets/MT_Ship_Website_Cover_Card.png');background-size:cover;background-position:center;font-family:'DM Sans',sans-serif;padding:20px;">
+<div id="login-screen" style="display:none;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;background-color:#223A5E;background-image:linear-gradient(120deg, rgba(34,58,94,0.82) 0%, rgba(34,58,94,0.72) 45%, rgba(34,58,94,0.5) 100%), url('assets/MT_Ship_Website_Cover_Card.png');background-size:cover;background-position:center;font-family:'DM Sans',sans-serif;padding:20px;">
   <div style="background:rgba(255,255,255,0.97);backdrop-filter:blur(6px);border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,0.35);padding:40px 36px;width:400px;max-width:100%;text-align:center;">
     <img src="assets/icon-512.png" alt="MarineTeknik" style="height:76px;margin:0 auto 18px;display:block;" onerror="this.style.display='none';"/>
-    <div style="font-size:20px;font-weight:800;color:#072a4a;margin-bottom:4px;">Monthly Closing</div>
-    <div style="font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:1px;margin-bottom:28px;">Finance Team Access</div>
+    <div style="font-size:20px;font-weight:800;color:#223A5E;margin-bottom:4px;">Monthly Closing</div>
+    <div style="font-size:11px;color:#4D79A8;text-transform:uppercase;letter-spacing:1px;margin-bottom:28px;">Finance Team Access</div>
 
     <div style="text-align:left;margin-bottom:14px;">
-      <label style="display:block;font-size:11px;font-weight:700;color:#374151;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Email</label>
+      <label style="display:block;font-size:11px;font-weight:700;color:#223A5E;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Email</label>
       <input id="login-email" type="email" placeholder="you@marineteknik.com" autocomplete="username"
-        style="width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid #e2e8f0;background:#f8fafc;color:#0f172a;font-size:14px;font-family:inherit;outline:none;"
+        style="width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid #D0E1F2;background:#F3F8FD;color:#223A5E;font-size:14px;font-family:inherit;outline:none;"
         onkeydown="if(event.key==='Enter')document.getElementById('login-password').focus()"/>
     </div>
     <div style="text-align:left;margin-bottom:8px;">
-      <label style="display:block;font-size:11px;font-weight:700;color:#374151;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Password</label>
+      <label style="display:block;font-size:11px;font-weight:700;color:#223A5E;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Password</label>
       <input id="login-password" type="password" placeholder="••••••••" autocomplete="current-password"
-        style="width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid #e2e8f0;background:#f8fafc;color:#0f172a;font-size:14px;font-family:inherit;outline:none;"
+        style="width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid #D0E1F2;background:#F3F8FD;color:#223A5E;font-size:14px;font-family:inherit;outline:none;"
         onkeydown="if(event.key==='Enter')mtSignIn()"/>
     </div>
 
     <div style="text-align:right;margin-bottom:18px;">
-      <a href="#" onclick="mtForgotPassword();return false;" style="font-size:12px;color:#0369a1;text-decoration:none;font-weight:600;">Forgot password?</a>
+      <a href="#" onclick="mtForgotPassword();return false;" style="font-size:12px;color:#355982;text-decoration:none;font-weight:600;">Forgot password?</a>
     </div>
 
-    <button onclick="mtSignIn()" id="login-btn" style="width:100%;padding:13px;border-radius:999px;border:none;background:linear-gradient(120deg, #f59e0b 0%, #fbbf24 100%);color:#1e293b;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;">Sign In</button>
+    <button onclick="mtSignIn()" id="login-btn" style="width:100%;padding:13px;border-radius:999px;border:none;background:linear-gradient(120deg, #f59e0b 0%, #fbbf24 100%);color:#355982;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;">Sign In</button>
 
     <div id="login-error" style="color:#dc2626;font-size:13px;margin-top:14px;display:none;"></div>
-    <div id="login-info" style="color:#0369a1;font-size:13px;margin-top:14px;display:none;"></div>
+    <div id="login-info" style="color:#355982;font-size:13px;margin-top:14px;display:none;"></div>
 
-    <div style="margin-top:24px;padding-top:18px;border-top:1px solid #e2e8f0;font-size:11px;color:#94a3b8;">
+    <div style="margin-top:24px;padding-top:18px;border-top:1px solid #D0E1F2;font-size:11px;color:#6E9ECC;">
       Access is by invitation only. Contact your administrator if you need an account.
     </div>
   </div>
 </div>
 
 <!-- SET PASSWORD (invite / recovery) -->
-<div id="setpwd-screen" style="display:none;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;background-color:#072a4a;background-image:linear-gradient(120deg, rgba(4,20,38,0.78) 0%, rgba(7,42,74,0.72) 45%, rgba(7,42,74,0.55) 100%), url('assets/MT_Ship_Website_Cover_Card.png');background-size:cover;background-position:center;font-family:'DM Sans',sans-serif;padding:20px;">
+<div id="setpwd-screen" style="display:none;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;background-color:#223A5E;background-image:linear-gradient(120deg, rgba(34,58,94,0.82) 0%, rgba(34,58,94,0.72) 45%, rgba(34,58,94,0.5) 100%), url('assets/MT_Ship_Website_Cover_Card.png');background-size:cover;background-position:center;font-family:'DM Sans',sans-serif;padding:20px;">
   <div style="background:rgba(255,255,255,0.97);backdrop-filter:blur(6px);border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,0.35);padding:40px 36px;width:400px;max-width:100%;text-align:center;">
     <img src="assets/icon-512.png" alt="MarineTeknik" style="height:76px;margin:0 auto 18px;display:block;" onerror="this.style.display='none';"/>
-    <div style="font-size:20px;font-weight:800;color:#072a4a;margin-bottom:4px;">Monthly Closing</div>
-    <div style="font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:1px;margin-bottom:28px;">Set Your Password</div>
+    <div style="font-size:20px;font-weight:800;color:#223A5E;margin-bottom:4px;">Monthly Closing</div>
+    <div style="font-size:11px;color:#4D79A8;text-transform:uppercase;letter-spacing:1px;margin-bottom:28px;">Set Your Password</div>
 
     <div style="text-align:left;margin-bottom:14px;">
-      <label style="display:block;font-size:11px;font-weight:700;color:#374151;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">New Password</label>
+      <label style="display:block;font-size:11px;font-weight:700;color:#223A5E;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">New Password</label>
       <input id="setpwd-new" type="password" minlength="8" placeholder="At least 8 characters" autocomplete="new-password"
-        style="width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid #e2e8f0;background:#f8fafc;color:#0f172a;font-size:14px;font-family:inherit;outline:none;"/>
+        style="width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid #D0E1F2;background:#F3F8FD;color:#223A5E;font-size:14px;font-family:inherit;outline:none;"/>
     </div>
     <div style="text-align:left;margin-bottom:18px;">
-      <label style="display:block;font-size:11px;font-weight:700;color:#374151;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Confirm Password</label>
+      <label style="display:block;font-size:11px;font-weight:700;color:#223A5E;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Confirm Password</label>
       <input id="setpwd-confirm" type="password" minlength="8" placeholder="Re-enter password" autocomplete="new-password"
-        style="width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid #e2e8f0;background:#f8fafc;color:#0f172a;font-size:14px;font-family:inherit;outline:none;"
+        style="width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid #D0E1F2;background:#F3F8FD;color:#223A5E;font-size:14px;font-family:inherit;outline:none;"
         onkeydown="if(event.key==='Enter')mtSetPassword()"/>
     </div>
 
-    <button onclick="mtSetPassword()" id="setpwd-btn" style="width:100%;padding:13px;border-radius:999px;border:none;background:linear-gradient(120deg, #f59e0b 0%, #fbbf24 100%);color:#1e293b;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;">Set Password &amp; Continue</button>
+    <button onclick="mtSetPassword()" id="setpwd-btn" style="width:100%;padding:13px;border-radius:999px;border:none;background:linear-gradient(120deg, #f59e0b 0%, #fbbf24 100%);color:#355982;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;">Set Password &amp; Continue</button>
 
     <div id="setpwd-error" style="color:#dc2626;font-size:13px;margin-top:14px;display:none;"></div>
   </div>
@@ -386,7 +386,7 @@ function isLate(st, eff){
 }
 const cc   = (cat,cats) => (cats||[]).find(c=>c.name===cat)?.color||"#374151";
 const ini  = (nm,team)  => (team||[]).find(t=>t.name===nm)?.initials||(nm||"?").split(" ").map(x=>x[0]).join("").slice(0,3).toUpperCase();
-const tcol = (nm,team)  => (team||[]).find(t=>t.name===nm)?.color||"#64748b";
+const tcol = (nm,team)  => (team||[]).find(t=>t.name===nm)?.color||"#4D79A8";
 
 function calcEffDay(baseDay,adjDay,year,mi,holidays){
   let day=adjDay!=null?adjDay:baseDay;
@@ -744,18 +744,18 @@ function App(){
   const mHols=((holidays||{})[`${dlYear}-${dlMi}`])||[];
 
   if(!ready) return(
-    <div className="fade-in" style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",minHeight:"100vh",gap:10,background:"#0f172a"}}>
+    <div className="fade-in" style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",minHeight:"100vh",gap:10,background:"#223A5E"}}>
       <video autoPlay loop muted playsInline style={{height:220,width:220}}>
         <source src="assets/loading.mp4" type="video/mp4"/>
       </video>
-      <div style={{color:"#f8fafc",fontSize:18,fontWeight:700,marginTop:4}}>MarineTeknik</div>
-      <div style={{color:"#64748b",fontSize:12,textTransform:"uppercase",letterSpacing:"1px",marginBottom:8}}>Monthly Closing</div>
-      <div style={{color:"#94a3b8",fontSize:13}}>Loading...</div>
+      <div style={{color:"#F3F8FD",fontSize:18,fontWeight:700,marginTop:4}}>MarineTeknik</div>
+      <div style={{color:"#4D79A8",fontSize:12,textTransform:"uppercase",letterSpacing:"1px",marginBottom:8}}>Monthly Closing</div>
+      <div style={{color:"#6E9ECC",fontSize:13}}>Loading...</div>
     </div>
   );
 
   return(
-    <div style={{fontFamily:"'DM Sans','Segoe UI',sans-serif",background:"#f1f5f9",minHeight:"100vh"}}>
+    <div style={{fontFamily:"'DM Sans','Segoe UI',sans-serif",background:"#F3F8FD",minHeight:"100vh"}}>
 
       {/* HEADER */}
       <div style={S.hdr}>
@@ -763,10 +763,10 @@ function App(){
           {logoErr?<span style={{fontSize:24}}>⚓</span>:<img src="assets/icon-512.png" alt="MarineTeknik" style={{height:28,width:28,objectFit:"contain"}} onError={()=>setLogoErr(true)}/>}
           <div>
             <div style={{fontWeight:800,fontSize:16,letterSpacing:"-0.5px"}}>MarineTeknik</div>
-            <div style={{fontSize:10,color:"#94a3b8",textTransform:"uppercase",letterSpacing:"0.5px"}}>Monthly Close Tracker</div>
+            <div style={{fontSize:10,color:"#6E9ECC",textTransform:"uppercase",letterSpacing:"0.5px"}}>Monthly Close Tracker</div>
           </div>
         </div>
-        <div style={{display:"flex",gap:3,background:"#1e293b",borderRadius:8,padding:3}}>
+        <div style={{display:"flex",gap:3,background:"#355982",borderRadius:8,padding:3}}>
           {[["checklist","✓ Checklist"],["dashboard","📊 Dashboard"],["settings","⚙ Settings"]].map(([v,l])=>(
             <button key={v} style={{...S.navBtn,...(view===v?S.navOn:{})}} onClick={()=>setView(v)}>{l}</button>
           ))}
@@ -792,9 +792,9 @@ function App(){
           <div style={{display:"flex",alignItems:"center",gap:5}}>
             <button style={S.arrBtn} onClick={()=>navMon(-1)}>‹</button>
             <div style={{textAlign:"center",cursor:"pointer"}} onClick={()=>setYrOpen(true)}>
-              <div style={{fontSize:9,color:"#64748b",textTransform:"uppercase",letterSpacing:"0.5px"}}>Closing</div>
+              <div style={{fontSize:9,color:"#4D79A8",textTransform:"uppercase",letterSpacing:"0.5px"}}>Closing</div>
               <div style={S.monBtn}>{MONTHS[mi]} {year} ▾</div>
-              <div style={{fontSize:9,color:"#94a3b8"}}>Due in {MONTHS[dlMi].slice(0,3)} {dlYear}</div>
+              <div style={{fontSize:9,color:"#6E9ECC"}}>Due in {MONTHS[dlMi].slice(0,3)} {dlYear}</div>
             </div>
             <button style={S.arrBtn} onClick={()=>navMon(1)}>›</button>
           </div>
@@ -804,19 +804,19 @@ function App(){
 
       {/* STATS BAR */}
       <div style={S.statsBar}>
-        {[{n:done,l:"Complete",c:"#10b981"},{n:lateCount,l:"Late",c:"#dc2626"},{n:pend,l:"Pending",c:"#f59e0b"},{n:notS,l:"Not Started",c:"#94a3b8"}].map(x=>(
+        {[{n:done,l:"Complete",c:"#10b981"},{n:lateCount,l:"Late",c:"#dc2626"},{n:pend,l:"Pending",c:"#f59e0b"},{n:notS,l:"Not Started",c:"#6E9ECC"}].map(x=>(
           <div key={x.l} style={{textAlign:"center",minWidth:52}}>
             <div style={{fontSize:22,fontWeight:800,color:x.c,lineHeight:1.1}}>{x.n}</div>
-            <div style={{fontSize:10,color:"#64748b",textTransform:"uppercase",letterSpacing:"0.5px"}}>{x.l}</div>
+            <div style={{fontSize:10,color:"#4D79A8",textTransform:"uppercase",letterSpacing:"0.5px"}}>{x.l}</div>
           </div>
         ))}
         <div style={{display:"flex",flexDirection:"column",gap:3,minWidth:180}}>
-          <div style={{fontSize:12,fontWeight:700,color:"#1e293b"}}>{pct}% complete</div>
-          <div style={{height:8,background:"#e2e8f0",borderRadius:4,overflow:"hidden"}}>
-            <div style={{height:"100%",borderRadius:4,width:`${pct}%`,background:pct===100?"#10b981":pct>60?"#3b82f6":"#f59e0b",transition:"width .4s"}}/>
+          <div style={{fontSize:12,fontWeight:700,color:"#355982"}}>{pct}% complete</div>
+          <div style={{height:8,background:"#D0E1F2",borderRadius:4,overflow:"hidden"}}>
+            <div style={{height:"100%",borderRadius:4,width:`${pct}%`,background:pct===100?"#10b981":pct>60?"#355982":"#f59e0b",transition:"width .4s"}}/>
           </div>
         </div>
-        <div style={{padding:"4px 12px",borderRadius:6,background:"#eff6ff",border:"1px solid #bfdbfe",fontSize:12,color:"#1e40af",fontWeight:600,whiteSpace:"nowrap"}}>
+        <div style={{padding:"4px 12px",borderRadius:6,background:"#D0E1F2",border:"1px solid #9FC0E3",fontSize:12,color:"#355982",fontWeight:600,whiteSpace:"nowrap"}}>
           Closing <strong>{MONTHS[mi].slice(0,3)} {year}</strong> → Due <strong>{MONTHS[dlMi].slice(0,3)} {dlYear}</strong>
         </div>
         <div style={{marginLeft:"auto",display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}>
@@ -861,7 +861,7 @@ function App(){
       {yrOpen&&<YearPickModal year={year} mi={mi} onSelect={(y,m)=>{setYear(y);setMi(m);setYrOpen(false);}} onClose={()=>setYrOpen(false)}/>}
 
       {/* TOAST */}
-      {toast&&<div className="fade-in" style={{position:"fixed",bottom:20,right:20,zIndex:9999,padding:"12px 18px",borderRadius:10,background:toast.type==='error'?"#fef2f2":toast.type==='success'?"#f0fdf4":"#1e293b",color:toast.type==='error'?"#dc2626":toast.type==='success'?"#166534":"#f8fafc",fontSize:13,fontWeight:600,boxShadow:"0 8px 24px rgba(0,0,0,.18)",borderLeft:`4px solid ${toast.type==='error'?"#dc2626":toast.type==='success'?"#10b981":"#3b82f6"}`}}>{toast.msg}</div>}
+      {toast&&<div className="fade-in" style={{position:"fixed",bottom:20,right:20,zIndex:9999,padding:"12px 18px",borderRadius:10,background:toast.type==='error'?"#fef2f2":toast.type==='success'?"#f0fdf4":"#355982",color:toast.type==='error'?"#dc2626":toast.type==='success'?"#166534":"#F3F8FD",fontSize:13,fontWeight:600,boxShadow:"0 8px 24px rgba(0,0,0,.18)",borderLeft:`4px solid ${toast.type==='error'?"#dc2626":toast.type==='success'?"#10b981":"#355982"}`}}>{toast.msg}</div>}
     </div>
   );
 }
@@ -871,8 +871,8 @@ function EmptyState({onAdd,onSettings}){
   return(
     <div style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",minHeight:360,gap:16,textAlign:"center"}}>
       <div style={{fontSize:56}}>📋</div>
-      <div style={{fontSize:22,fontWeight:800,color:"#1e293b"}}>No tasks yet</div>
-      <div style={{fontSize:15,color:"#64748b",maxWidth:400}}>No tasks found in Supabase. Run mt_supabase_setup.sql in the Supabase SQL editor, or add tasks manually.</div>
+      <div style={{fontSize:22,fontWeight:800,color:"#355982"}}>No tasks yet</div>
+      <div style={{fontSize:15,color:"#4D79A8",maxWidth:400}}>No tasks found in Supabase. Run mt_supabase_setup.sql in the Supabase SQL editor, or add tasks manually.</div>
       <div style={{display:"flex",gap:12}}>
         <button style={{...S.addBtn,padding:"10px 22px",fontSize:15}} onClick={onAdd}>+ Add Task</button>
         <button style={{...S.cancelBtn,padding:"10px 22px",fontSize:15}} onClick={onSettings}>⚙ Settings</button>
@@ -895,10 +895,10 @@ function ChecklistView({tasks,getSt,patch,effD,team,cats,dlYear,dlMi,isCur,today
         const clate=ct.filter(t=>{ const s=getSt(t.id);const ef=effD(t);return isLate(s,ef); }).length;
         return(
           <div key={cat} style={{background:"#fff",borderRadius:12,overflow:"hidden",boxShadow:"0 1px 4px rgba(0,0,0,.06)"}}>
-            <div style={{display:"flex",alignItems:"center",gap:8,padding:"10px 18px",background:"#f8fafc",borderBottom:"1px solid #e2e8f0"}}>
+            <div style={{display:"flex",alignItems:"center",gap:8,padding:"10px 18px",background:"#F3F8FD",borderBottom:"1px solid #D0E1F2"}}>
               <span style={{width:10,height:10,borderRadius:"50%",background:cc(cat,cats),flexShrink:0,display:"inline-block"}}/>
-              <span style={{fontWeight:700,fontSize:13,color:"#1e293b",flex:1}}>{cat}</span>
-              <span style={{fontSize:12,color:"#64748b",fontWeight:600}}>{cdone}/{ct.length} complete</span>
+              <span style={{fontWeight:700,fontSize:13,color:"#355982",flex:1}}>{cat}</span>
+              <span style={{fontSize:12,color:"#4D79A8",fontWeight:600}}>{cdone}/{ct.length} complete</span>
               {clate>0&&<span style={{fontSize:11,fontWeight:700,color:"#ea580c",background:"#fff7ed",border:"1px solid #fed7aa",borderRadius:4,padding:"1px 6px",marginLeft:4}}>⚠ {clate} late</span>}
             </div>
             {ct.map(task=>{
@@ -916,13 +916,13 @@ function ChecklistView({tasks,getSt,patch,effD,team,cats,dlYear,dlMi,isCur,today
               const adj=st.adjustedDeadline!=null;
               return(
                 <React.Fragment key={task.id}>
-                <div className="trow" style={{display:"flex",alignItems:"center",padding:"10px 18px",borderBottom:"1px solid #f1f5f9",gap:12,background:rowBg}}>
-                  <div style={{width:22,height:22,borderRadius:6,border:isDone?"none":"2px solid #cbd5e1",background:isDone?(wasLate?"#f97316":"#10b981"):"transparent",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,color:"#fff",fontSize:13,fontWeight:700,cursor:"pointer"}}
+                <div className="trow" style={{display:"flex",alignItems:"center",padding:"10px 18px",borderBottom:"1px solid #F3F8FD",gap:12,background:rowBg}}>
+                  <div style={{width:22,height:22,borderRadius:6,border:isDone?"none":"2px solid #9FC0E3",background:isDone?(wasLate?"#f97316":"#10b981"):"transparent",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,color:"#fff",fontSize:13,fontWeight:700,cursor:"pointer"}}
                     onClick={()=>{if(isDone)patch(task.id,{ownerStatus:"",reviewerStatus:"",completionDate:""});else patch(task.id,{ownerStatus:"DONE",reviewerStatus:"DONE",completionDate:localDateStr()});}}> 
                     {isDone&&(wasLate?"!":"✓")}
                   </div>
                   <div style={{flex:1,minWidth:0}}>
-                    <div style={{fontSize:14,fontWeight:500,color:isDone?(wasLate?"#c2410c":"#94a3b8"):"#1e293b",textDecoration:isDone?"line-through":"none",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>
+                    <div style={{fontSize:14,fontWeight:500,color:isDone?(wasLate?"#c2410c":"#6E9ECC"):"#355982",textDecoration:isDone?"line-through":"none",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>
                       {task.name}
                       {wasLate&&<span style={{marginLeft:8,fontSize:10,fontWeight:700,color:"#ea580c",background:"#fff7ed",border:"1px solid #fed7aa",borderRadius:4,padding:"1px 5px",textDecoration:"none",display:"inline-block"}}>LATE</span>}
                     </div>
@@ -931,16 +931,16 @@ function ChecklistView({tasks,getSt,patch,effD,team,cats,dlYear,dlMi,isCur,today
                       {st.notes&&<span title={st.notes} style={{fontSize:11,cursor:"help"}}>📝</span>}
                     </div>
                   </div>
-                  <div style={{textAlign:"right",flexShrink:0,minWidth:118,padding:"5px 10px",borderRadius:8,background:isOver?"#fef2f2":moved?"#f5f3ff":"#f8fafc",border:`1px solid ${isOver?"#fca5a5":moved?"#ddd6fe":"#e2e8f0"}`}}>
-  <div style={{fontSize:11,color:"#94a3b8",marginBottom:4}}>Start: {ord(task.startDay)}</div>
-  <div style={{fontSize:13,fontWeight:700,color:isOver?"#dc2626":moved?"#7c3aed":"#1e293b"}}>{isOver?"⚠ ":""}{dow} {ord(eff.day)}</div>
-  <div style={{fontSize:11,color:"#94a3b8",marginTop:1}}>{MONTHS[eff.mi].slice(0,3)} {eff.year}</div>
+                  <div style={{textAlign:"right",flexShrink:0,minWidth:118,padding:"5px 10px",borderRadius:8,background:isOver?"#fef2f2":moved?"#f5f3ff":"#F3F8FD",border:`1px solid ${isOver?"#fca5a5":moved?"#ddd6fe":"#D0E1F2"}`}}>
+  <div style={{fontSize:11,color:"#6E9ECC",marginBottom:4}}>Start: {ord(task.startDay)}</div>
+  <div style={{fontSize:13,fontWeight:700,color:isOver?"#dc2626":moved?"#7c3aed":"#355982"}}>{isOver?"⚠ ":""}{dow} {ord(eff.day)}</div>
+  <div style={{fontSize:11,color:"#6E9ECC",marginTop:1}}>{MONTHS[eff.mi].slice(0,3)} {eff.year}</div>
   {moved&&<div style={{fontSize:10,color:adj?"#7c3aed":"#0891b2",fontWeight:600,marginTop:1}}>{adj?"adjusted":"skipped"} from {fmtDeadline(task.deadlineDay)}</div>}
 </div>
                   <div style={{display:"flex",flexDirection:"column",gap:2,flexShrink:0}}>
-                    <span style={{fontSize:10,color:"#94a3b8",textTransform:"uppercase",letterSpacing:"0.5px"}}>Completion Date</span>
+                    <span style={{fontSize:10,color:"#6E9ECC",textTransform:"uppercase",letterSpacing:"0.5px"}}>Completion Date</span>
                     <div style={{display:"flex",alignItems:"center",gap:4}}>
-                      <div style={{padding:"3px 7px",borderRadius:5,border:"1px solid #e2e8f0",fontSize:12,background:st.completionDate?"#f0fdf4":"#f8fafc",color:st.completionDate?"#166534":"#94a3b8"}}>{st.completionDate?new Date(st.completionDate+'T00:00:00').toLocaleDateString('en-US',{month:"2-digit",day:"2-digit",year:"numeric"}):"mm/dd/yyyy"}</div>
+                      <div style={{padding:"3px 7px",borderRadius:5,border:"1px solid #D0E1F2",fontSize:12,background:st.completionDate?"#f0fdf4":"#F3F8FD",color:st.completionDate?"#166534":"#6E9ECC"}}>{st.completionDate?new Date(st.completionDate+'T00:00:00').toLocaleDateString('en-US',{month:"2-digit",day:"2-digit",year:"numeric"}):"mm/dd/yyyy"}</div>
                     </div>
                   </div>
                   <div style={{display:"flex",gap:8,flexShrink:0}}>
@@ -986,32 +986,32 @@ function CommentRow({task,st,patch}){
   const hasNote=!!st.notes;
 
   return(
-    <div style={{borderTop:open?"1px solid #f1f5f9":"none",background:open?"#fafafa":"transparent"}}>
+    <div style={{borderTop:open?"1px solid #F3F8FD":"none",background:open?"#F3F8FD":"transparent"}}>
       {!open&&(
         <div style={{padding:"0 18px 8px",display:"flex",alignItems:"center",gap:8}}>
           <button
             onClick={()=>setOpen(true)}
-            style={{fontSize:11,color:"#94a3b8",background:"none",border:"1px dashed #e2e8f0",borderRadius:5,padding:"2px 10px",cursor:"pointer",display:"flex",alignItems:"center",gap:5}}>
+            style={{fontSize:11,color:"#6E9ECC",background:"none",border:"1px dashed #D0E1F2",borderRadius:5,padding:"2px 10px",cursor:"pointer",display:"flex",alignItems:"center",gap:5}}>
             💬 Add comment
           </button>
         </div>
       )}
       {open&&(
         <div style={{padding:"8px 18px 10px",display:"flex",gap:8,alignItems:"flex-start"}}>
-          <div style={{fontSize:13,color:"#64748b",paddingTop:8,flexShrink:0}}>💬</div>
+          <div style={{fontSize:13,color:"#4D79A8",paddingTop:8,flexShrink:0}}>💬</div>
           <textarea
             value={val}
             onChange={e=>setVal(e.target.value)}
             onBlur={save}
             placeholder="Add a comment or explanation (e.g. delayed due to missing bank statement)…"
-            style={{flex:1,padding:"7px 10px",borderRadius:6,border:"1px solid #e2e8f0",fontSize:12,color:"#374151",resize:"vertical",minHeight:36,maxHeight:120,fontFamily:"inherit",outline:"none",background:"#fff"}}
+            style={{flex:1,padding:"7px 10px",borderRadius:6,border:"1px solid #D0E1F2",fontSize:12,color:"#223A5E",resize:"vertical",minHeight:36,maxHeight:120,fontFamily:"inherit",outline:"none",background:"#fff"}}
             onKeyDown={e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey))save();}}
           />
           <div style={{display:"flex",flexDirection:"column",gap:4,flexShrink:0}}>
-            <button onClick={save} style={{padding:"5px 12px",borderRadius:6,border:"none",background:"#3b82f6",color:"#fff",fontSize:12,fontWeight:600,cursor:"pointer"}}>
+            <button onClick={save} style={{padding:"5px 12px",borderRadius:6,border:"none",background:"#355982",color:"#fff",fontSize:12,fontWeight:600,cursor:"pointer"}}>
               {saving?"…":"Save"}
             </button>
-            <button onClick={()=>{if(!val.trim()){patch(task.id,{notes:''});setOpen(false);}else setOpen(false);}} style={{padding:"5px 12px",borderRadius:6,border:"1px solid #e2e8f0",background:"#fff",color:"#64748b",fontSize:12,cursor:"pointer"}}>
+            <button onClick={()=>{if(!val.trim()){patch(task.id,{notes:''});setOpen(false);}else setOpen(false);}} style={{padding:"5px 12px",borderRadius:6,border:"1px solid #D0E1F2",background:"#fff",color:"#4D79A8",fontSize:12,cursor:"pointer"}}>
               Close
             </button>
           </div>
@@ -1020,7 +1020,7 @@ function CommentRow({task,st,patch}){
       {!open&&hasNote&&(
         <div style={{padding:"0 18px 8px",display:"flex",alignItems:"flex-start",gap:6}} onClick={()=>setOpen(true)}>
           <span style={{fontSize:11}}>💬</span>
-          <span style={{fontSize:12,color:"#374151",cursor:"pointer",flex:1,fontStyle:"italic"}}>"{st.notes}"</span>
+          <span style={{fontSize:12,color:"#223A5E",cursor:"pointer",flex:1,fontStyle:"italic"}}>"{st.notes}"</span>
           <button onClick={(e)=>{e.stopPropagation();patch(task.id,{notes:''});setVal('');}} style={{fontSize:10,color:"#dc2626",background:"none",border:"none",cursor:"pointer",padding:"0 4px",flexShrink:0}}>✕</button>
         </div>
       )}
@@ -1033,11 +1033,11 @@ function MiniDrop({label,value,onChange,disabled}){
   const labelText={DONE:"✓ Done",PENDING:"⏳ Pending","N/A":"N/A","":"—"};
   return(
     <div style={{display:"flex",flexDirection:"column",gap:2}}>
-      <span style={{fontSize:10,color:"#94a3b8",textTransform:"uppercase",letterSpacing:"0.5px"}}>{label}</span>
+      <span style={{fontSize:10,color:"#6E9ECC",textTransform:"uppercase",letterSpacing:"0.5px"}}>{label}</span>
       {disabled?(
-        <div style={{padding:"3px 7px",borderRadius:5,fontSize:12,textAlign:"center",...(cm[value]||{background:"#f8fafc",color:"#94a3b8",border:"1px solid #e2e8f0"})}}>{labelText[value||""]}</div>
+        <div style={{padding:"3px 7px",borderRadius:5,fontSize:12,textAlign:"center",...(cm[value]||{background:"#F3F8FD",color:"#6E9ECC",border:"1px solid #D0E1F2"})}}>{labelText[value||""]}</div>
       ):(
-        <select style={{padding:"3px 7px",borderRadius:5,border:"1px solid #e2e8f0",fontSize:12,background:"#f8fafc",cursor:"pointer",...(cm[value]||{})}} value={value||""} onChange={e=>onChange(e.target.value)}>
+        <select style={{padding:"3px 7px",borderRadius:5,border:"1px solid #D0E1F2",fontSize:12,background:"#F3F8FD",cursor:"pointer",...(cm[value]||{})}} value={value||""} onChange={e=>onChange(e.target.value)}>
           <option value="">—</option><option value="DONE">✓ Done</option><option value="PENDING">⏳ Pending</option><option value="N/A">N/A</option>
         </select>
       )}
@@ -1082,12 +1082,12 @@ function DashboardView({tasks,statuses,year,mi,dlYear,dlMi,getSt,effD,team,cats,
     const lt=mt.filter(t=>{ const s=getSt(t.id);const ef=effD(t);return isLate(s,ef); }).length;
     return{...m,total:mt.length,done:dn,overdue:ov,late:lt,pct:Math.round(dn/mt.length*100)};
   }).filter(Boolean);
-  if(!tasks.length) return <div style={{textAlign:"center",padding:"60px 20px",color:"#94a3b8",fontSize:15}}>No tasks yet.</div>;
+  if(!tasks.length) return <div style={{textAlign:"center",padding:"60px 20px",color:"#6E9ECC",fontSize:15}}>No tasks yet.</div>;
   return(
     <div style={{display:"flex",flexDirection:"column",gap:20}}>
-      <div style={{display:"flex",gap:4,background:"#e2e8f0",borderRadius:8,padding:3,width:"fit-content"}}>
+      <div style={{display:"flex",gap:4,background:"#D0E1F2",borderRadius:8,padding:3,width:"fit-content"}}>
         {[["overview","📊 Overview"],["manager","👔 Manager View"],["deadlines","📅 Deadline Manager"]].map(([v,l])=>(
-          <button key={v} style={{padding:"7px 18px",borderRadius:6,border:"none",cursor:"pointer",fontSize:13,fontWeight:600,background:tab===v?"#fff":"transparent",color:tab===v?"#0f172a":"#64748b",boxShadow:tab===v?"0 1px 3px rgba(0,0,0,.1)":"none"}} onClick={()=>setTab(v)}>{l}</button>
+          <button key={v} style={{padding:"7px 18px",borderRadius:6,border:"none",cursor:"pointer",fontSize:13,fontWeight:600,background:tab===v?"#fff":"transparent",color:tab===v?"#223A5E":"#4D79A8",boxShadow:tab===v?"0 1px 3px rgba(0,0,0,.1)":"none"}} onClick={()=>setTab(v)}>{l}</button>
         ))}
       </div>
       {tab==="overview"&&(
@@ -1096,14 +1096,14 @@ function DashboardView({tasks,statuses,year,mi,dlYear,dlMi,getSt,effD,team,cats,
             <div style={S.dTitle}>FY{year} — Monthly Progress (deadlines in following month)</div>
             <div style={{display:"grid",gridTemplateColumns:"repeat(12,1fr)",gap:8}}>
               {mStats.map((m,i)=>(
-                <div key={i} style={{display:"flex",flexDirection:"column",alignItems:"center",gap:2,padding:"8px 4px",borderRadius:8,border:i===mi?"2px solid #3b82f6":"1px solid #f1f5f9",background:i===mi?"#eff6ff":"#fff"}}>
-                  <div style={{fontSize:11,fontWeight:700,color:"#64748b",textTransform:"uppercase"}}>{m.month}</div>
+                <div key={i} style={{display:"flex",flexDirection:"column",alignItems:"center",gap:2,padding:"8px 4px",borderRadius:8,border:i===mi?"2px solid #355982":"1px solid #F3F8FD",background:i===mi?"#D0E1F2":"#fff"}}>
+                  <div style={{fontSize:11,fontWeight:700,color:"#4D79A8",textTransform:"uppercase"}}>{m.month}</div>
                   <svg viewBox="0 0 36 36" style={{width:52,height:52}}>
-                    <circle cx="18" cy="18" r="15.9" fill="none" stroke="#e2e8f0" strokeWidth="3.2"/>
-                    <circle cx="18" cy="18" r="15.9" fill="none" stroke={m.pct===100?(m.late>0?"#f97316":"#10b981"):m.pct>0?"#3b82f6":"#e2e8f0"} strokeWidth="3.2" strokeDasharray={`${m.pct} ${100-m.pct}`} strokeDashoffset="25" transform="rotate(-90 18 18)"/>
-                    <text x="18" y="20.5" textAnchor="middle" fontSize="7" fill={m.pct===100?(m.late>0?"#ea580c":"#10b981"):"#1e293b"} fontWeight="700">{m.pct}%</text>
+                    <circle cx="18" cy="18" r="15.9" fill="none" stroke="#D0E1F2" strokeWidth="3.2"/>
+                    <circle cx="18" cy="18" r="15.9" fill="none" stroke={m.pct===100?(m.late>0?"#f97316":"#10b981"):m.pct>0?"#355982":"#D0E1F2"} strokeWidth="3.2" strokeDasharray={`${m.pct} ${100-m.pct}`} strokeDashoffset="25" transform="rotate(-90 18 18)"/>
+                    <text x="18" y="20.5" textAnchor="middle" fontSize="7" fill={m.pct===100?(m.late>0?"#ea580c":"#10b981"):"#355982"} fontWeight="700">{m.pct}%</text>
                   </svg>
-                  <div style={{fontSize:10,color:"#94a3b8"}}>{m.done}/{m.total}</div>
+                  <div style={{fontSize:10,color:"#6E9ECC"}}>{m.done}/{m.total}</div>
                   {m.late>0&&<div style={{fontSize:9,color:"#ea580c",fontWeight:700}}>⚠ {m.late} late</div>}
                 </div>
               ))}
@@ -1115,11 +1115,11 @@ function DashboardView({tasks,statuses,year,mi,dlYear,dlMi,getSt,effD,team,cats,
               {cStats.map(c=>(
                 <div key={c.cat} style={{display:"flex",alignItems:"center",gap:10,marginBottom:10}}>
                   <div style={{width:8,height:8,borderRadius:"50%",background:cc(c.cat,cats),flexShrink:0}}/>
-                  <div style={{fontSize:12,color:"#374151",flex:1,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{c.cat}</div>
-                  <div style={{width:120,height:6,background:"#e2e8f0",borderRadius:3,overflow:"hidden",flexShrink:0}}>
+                  <div style={{fontSize:12,color:"#223A5E",flex:1,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{c.cat}</div>
+                  <div style={{width:120,height:6,background:"#D0E1F2",borderRadius:3,overflow:"hidden",flexShrink:0}}>
                     <div style={{height:"100%",borderRadius:3,background:c.pct===100?"#10b981":cc(c.cat,cats),width:`${c.pct}%`}}/>
                   </div>
-                  <div style={{fontSize:12,color:"#64748b",minWidth:36,textAlign:"right"}}>{c.done}/{c.total}</div>
+                  <div style={{fontSize:12,color:"#4D79A8",minWidth:36,textAlign:"right"}}>{c.done}/{c.total}</div>
                 </div>
               ))}
             </div>
@@ -1129,16 +1129,16 @@ function DashboardView({tasks,statuses,year,mi,dlYear,dlMi,getSt,effD,team,cats,
                 <div key={m.name} style={{display:"flex",alignItems:"center",gap:10,marginBottom:12}}>
                   <div style={{width:36,height:36,borderRadius:"50%",background:m.color,display:"flex",alignItems:"center",justifyContent:"center",fontSize:11,fontWeight:700,color:"#fff",flexShrink:0}}>{m.initials}</div>
                   <div style={{flex:1}}>
-                    <div style={{fontSize:13,fontWeight:600,color:"#1e293b",marginBottom:3}}>
+                    <div style={{fontSize:13,fontWeight:600,color:"#355982",marginBottom:3}}>
                       {m.name.split(" ").slice(0,2).join(" ")}
                       {m.overdue>0&&<span style={{marginLeft:8,fontSize:11,color:"#dc2626",fontWeight:700}}>⚠ {m.overdue} overdue</span>}
                       {m.late>0&&<span style={{marginLeft:6,fontSize:11,color:"#ea580c",fontWeight:700}}>🕐 {m.late} late</span>}
                     </div>
-                    <div style={{height:6,background:"#e2e8f0",borderRadius:3,overflow:"hidden"}}>
+                    <div style={{height:6,background:"#D0E1F2",borderRadius:3,overflow:"hidden"}}>
                       <div style={{height:"100%",borderRadius:3,background:m.pct===100?"#10b981":m.color,width:`${m.pct}%`}}/>
                     </div>
                   </div>
-                  <div style={{fontSize:12,color:"#64748b",minWidth:32,textAlign:"right"}}>{m.done}/{m.total}</div>
+                  <div style={{fontSize:12,color:"#4D79A8",minWidth:32,textAlign:"right"}}>{m.done}/{m.total}</div>
                 </div>
               ))}
             </div>
@@ -1185,22 +1185,22 @@ function ManagerView({tasks,statuses,year,mi,dlYear,dlMi,getSt,effD,team,cats,is
           const pct=m.tasks.length>0?Math.round(done/m.tasks.length*100):0;
           return(
             <div key={m.name} onClick={()=>setSel(s=>s===m.name?"All":m.name)}
-              style={{flex:"1 1 180px",background:"#fff",borderRadius:12,padding:16,boxShadow:"0 1px 4px rgba(0,0,0,.06)",cursor:"pointer",border:sel===m.name?"2px solid #3b82f6":"2px solid transparent"}}>
+              style={{flex:"1 1 180px",background:"#fff",borderRadius:12,padding:16,boxShadow:"0 1px 4px rgba(0,0,0,.06)",cursor:"pointer",border:sel===m.name?"2px solid #355982":"2px solid transparent"}}>
               <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:12}}>
                 <div style={{width:36,height:36,borderRadius:"50%",background:m.color,display:"flex",alignItems:"center",justifyContent:"center",fontSize:12,fontWeight:700,color:"#fff",flexShrink:0}}>{m.initials}</div>
                 <div>
-                  <div style={{fontSize:13,fontWeight:700,color:"#1e293b"}}>{m.name.split(" ").slice(0,2).join(" ")}</div>
-                  <div style={{fontSize:11,color:"#64748b"}}>{m.tasks.length} tasks</div>
+                  <div style={{fontSize:13,fontWeight:700,color:"#355982"}}>{m.name.split(" ").slice(0,2).join(" ")}</div>
+                  <div style={{fontSize:11,color:"#4D79A8"}}>{m.tasks.length} tasks</div>
                 </div>
               </div>
-              <div style={{height:6,background:"#e2e8f0",borderRadius:3,overflow:"hidden",marginBottom:6}}>
+              <div style={{height:6,background:"#D0E1F2",borderRadius:3,overflow:"hidden",marginBottom:6}}>
                 <div style={{height:"100%",borderRadius:3,background:pct===100?"#10b981":m.color,width:`${pct}%`}}/>
               </div>
               <div style={{display:"flex",justifyContent:"space-between",fontSize:11}}>
                 <span style={{color:"#10b981",fontWeight:700}}>{done} done</span>
                 {overdue>0&&<span style={{color:"#dc2626",fontWeight:700}}>⚠ {overdue}</span>}
                 {pend>0&&<span style={{color:"#f59e0b",fontWeight:700}}>{pend} pending</span>}
-                <span style={{color:"#64748b"}}>{pct}%</span>
+                <span style={{color:"#4D79A8"}}>{pct}%</span>
               </div>
             </div>
           );
@@ -1212,17 +1212,17 @@ function ManagerView({tasks,statuses,year,mi,dlYear,dlMi,getSt,effD,team,cats,is
         const done=m.tasks.filter(t=>t.st.ownerStatus==="DONE").length;
         return(
           <div key={m.name} style={{background:"#fff",borderRadius:12,overflow:"hidden",boxShadow:"0 1px 4px rgba(0,0,0,.06)"}}>
-            <div style={{display:"flex",alignItems:"center",gap:12,padding:"14px 20px",background:"#f8fafc",borderBottom:"1px solid #e2e8f0"}}>
+            <div style={{display:"flex",alignItems:"center",gap:12,padding:"14px 20px",background:"#F3F8FD",borderBottom:"1px solid #D0E1F2"}}>
               <div style={{width:32,height:32,borderRadius:"50%",background:m.color,display:"flex",alignItems:"center",justifyContent:"center",fontSize:11,fontWeight:700,color:"#fff",flexShrink:0}}>{m.initials}</div>
-              <div style={{fontWeight:700,fontSize:15,color:"#1e293b",flex:1}}>{m.name}</div>
-              <div style={{fontSize:12,color:"#64748b",fontWeight:600}}>{done}/{m.tasks.length} complete — closing {MONTHS[mi].slice(0,3)} {year}, due {MONTHS[dlMi].slice(0,3)} {dlYear}</div>
+              <div style={{fontWeight:700,fontSize:15,color:"#355982",flex:1}}>{m.name}</div>
+              <div style={{fontSize:12,color:"#4D79A8",fontWeight:600}}>{done}/{m.tasks.length} complete — closing {MONTHS[mi].slice(0,3)} {year}, due {MONTHS[dlMi].slice(0,3)} {dlYear}</div>
             </div>
             <div style={{overflowX:"auto"}}>
               <table style={{width:"100%",borderCollapse:"collapse",fontSize:12}}>
                 <thead>
-                  <tr style={{background:"#f8fafc"}}>
+                  <tr style={{background:"#F3F8FD"}}>
                     {["Task","Category","Due Date","Owner Status","Reviewer Status","Completed","Notes"].map(h=>(
-                      <th key={h} style={{padding:"8px 12px",textAlign:"left",fontSize:10,fontWeight:700,color:"#64748b",textTransform:"uppercase",letterSpacing:"0.5px",borderBottom:"1px solid #e2e8f0",whiteSpace:"nowrap"}}>{h}</th>
+                      <th key={h} style={{padding:"8px 12px",textAlign:"left",fontSize:10,fontWeight:700,color:"#4D79A8",textTransform:"uppercase",letterSpacing:"0.5px",borderBottom:"1px solid #D0E1F2",whiteSpace:"nowrap"}}>{h}</th>
                     ))}
                   </tr>
                 </thead>
@@ -1233,18 +1233,18 @@ function ManagerView({tasks,statuses,year,mi,dlYear,dlMi,getSt,effD,team,cats,is
                     const wasLateM=isLate(t.st,t.eff);
                     const isPend  =t.st.ownerStatus==="PENDING";
                     const rowBg=isDone&&wasLateM?"#fff7ed":isDone?"#f0fdf4":t.isOver?"#fef2f2":isPend?"#fffbeb":"#fff";
-                    const stColor=isDone&&wasLateM?"#ea580c":isDone&&isNA?"#0369a1":isDone?"#10b981":t.isOver?"#dc2626":isPend?"#f59e0b":"#cbd5e1";
+                    const stColor=isDone&&wasLateM?"#ea580c":isDone&&isNA?"#0369a1":isDone?"#10b981":t.isOver?"#dc2626":isPend?"#f59e0b":"#9FC0E3";
                     const stLabel=isDone&&wasLateM?"🕐 Late":isDone&&isNA?"N/A ✓":isDone?"✓ Done":t.isOver?"⚠ Overdue":isPend?"⏳ Pending":isNA?"N/A":"—";
                     const effDt=effDate(t.eff);
                     return(
-                      <tr key={t.id} style={{background:rowBg,borderBottom:"1px solid #f1f5f9"}}>
-                        <td style={{padding:"10px 12px",fontSize:13,fontWeight:500,color:isDone?"#94a3b8":"#1e293b",textDecoration:isDone?"line-through":"none",maxWidth:280,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{t.name}</td>
+                      <tr key={t.id} style={{background:rowBg,borderBottom:"1px solid #F3F8FD"}}>
+                        <td style={{padding:"10px 12px",fontSize:13,fontWeight:500,color:isDone?"#6E9ECC":"#355982",textDecoration:isDone?"line-through":"none",maxWidth:280,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{t.name}</td>
                         <td style={{padding:"10px 12px"}}><span style={{padding:"2px 7px",borderRadius:4,fontSize:10,fontWeight:700,color:"#fff",background:cc(t.category,cats),whiteSpace:"nowrap"}}>{t.category}</span></td>
-                        <td style={{padding:"10px 12px",fontSize:12,fontWeight:600,color:t.isOver?"#dc2626":"#374151",whiteSpace:"nowrap"}}>{DOWS[effDt.getDay()]} {ord(t.eff.day)} {MONTHS[t.eff.mi].slice(0,3)}</td>
+                        <td style={{padding:"10px 12px",fontSize:12,fontWeight:600,color:t.isOver?"#dc2626":"#223A5E",whiteSpace:"nowrap"}}>{DOWS[effDt.getDay()]} {ord(t.eff.day)} {MONTHS[t.eff.mi].slice(0,3)}</td>
                         <td style={{padding:"10px 12px"}}><span style={{padding:"3px 8px",borderRadius:4,fontSize:11,fontWeight:700,color:"#fff",background:stColor,whiteSpace:"nowrap"}}>{stLabel}</span></td>
-                        <td style={{padding:"10px 12px"}}>{t.st.reviewerStatus?<span style={{padding:"3px 8px",borderRadius:4,fontSize:11,fontWeight:700,color:"#fff",background:t.st.reviewerStatus==="DONE"?"#10b981":t.st.reviewerStatus==="PENDING"?"#f59e0b":"#94a3b8",whiteSpace:"nowrap"}}>{t.st.reviewerStatus==="DONE"?"✓ Done":t.st.reviewerStatus==="PENDING"?"⏳ Pending":"N/A"}</span>:<span style={{color:"#cbd5e1",fontSize:11}}>—</span>}</td>
-                        <td style={{padding:"10px 12px",fontSize:11,color:"#64748b",whiteSpace:"nowrap"}}>{t.st.completionDate||"—"}</td>
-                        <td style={{padding:"10px 12px",fontSize:11,color:t.st.notes?"#374151":"#cbd5e1",maxWidth:220,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",fontStyle:t.st.notes?"italic":"normal"}}>
+                        <td style={{padding:"10px 12px"}}>{t.st.reviewerStatus?<span style={{padding:"3px 8px",borderRadius:4,fontSize:11,fontWeight:700,color:"#fff",background:t.st.reviewerStatus==="DONE"?"#10b981":t.st.reviewerStatus==="PENDING"?"#f59e0b":"#6E9ECC",whiteSpace:"nowrap"}}>{t.st.reviewerStatus==="DONE"?"✓ Done":t.st.reviewerStatus==="PENDING"?"⏳ Pending":"N/A"}</span>:<span style={{color:"#9FC0E3",fontSize:11}}>—</span>}</td>
+                        <td style={{padding:"10px 12px",fontSize:11,color:"#4D79A8",whiteSpace:"nowrap"}}>{t.st.completionDate||"—"}</td>
+                        <td style={{padding:"10px 12px",fontSize:11,color:t.st.notes?"#223A5E":"#9FC0E3",maxWidth:220,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",fontStyle:t.st.notes?"italic":"normal"}}>
                           {t.st.notes?<span title={t.st.notes}>💬 {t.st.notes}</span>:"—"}
                         </td>
                       </tr>
@@ -1259,30 +1259,30 @@ function ManagerView({tasks,statuses,year,mi,dlYear,dlMi,getSt,effD,team,cats,is
 
       {/* Year history table */}
       <div style={{background:"#fff",borderRadius:12,overflow:"hidden",boxShadow:"0 1px 4px rgba(0,0,0,.06)"}}>
-        <div style={{padding:"14px 20px",background:"#f8fafc",borderBottom:"1px solid #e2e8f0",fontWeight:700,fontSize:14,color:"#1e293b"}}>📅 FY{year} — Month-by-Month Completion per Employee</div>
+        <div style={{padding:"14px 20px",background:"#F3F8FD",borderBottom:"1px solid #D0E1F2",fontWeight:700,fontSize:14,color:"#355982"}}>📅 FY{year} — Month-by-Month Completion per Employee</div>
         <div style={{overflowX:"auto"}}>
           <table style={{width:"100%",borderCollapse:"collapse",fontSize:12}}>
             <thead>
-              <tr style={{background:"#0f172a"}}>
+              <tr style={{background:"#223A5E"}}>
                 <th style={{padding:"10px 16px",textAlign:"left",color:"rgba(255,255,255,0.7)",fontSize:11,fontWeight:600,textTransform:"uppercase",letterSpacing:"0.5px",minWidth:160}}>Employee</th>
                 {MONTHS.map((m,i)=>(<th key={i} style={{padding:"10px 8px",textAlign:"center",color:i===mi?"#fbbf24":"rgba(255,255,255,0.7)",fontSize:11,fontWeight:i===mi?700:600,textTransform:"uppercase",letterSpacing:"0.5px",minWidth:52,background:i===mi?"rgba(255,255,255,0.08)":"transparent"}}>{m.slice(0,3)}</th>))}
               </tr>
             </thead>
             <tbody>
               {yearRows.map((m,ri)=>(
-                <tr key={m.name} style={{borderBottom:"1px solid #f1f5f9",background:ri%2===0?"#fff":"#f8fafc"}}>
+                <tr key={m.name} style={{borderBottom:"1px solid #F3F8FD",background:ri%2===0?"#fff":"#F3F8FD"}}>
                   <td style={{padding:"10px 16px"}}>
                     <div style={{display:"flex",alignItems:"center",gap:8}}>
                       <div style={{width:28,height:28,borderRadius:"50%",background:m.color,display:"flex",alignItems:"center",justifyContent:"center",fontSize:10,fontWeight:700,color:"#fff",flexShrink:0}}>{m.initials}</div>
-                      <span style={{fontSize:13,fontWeight:600,color:"#1e293b"}}>{m.name.split(" ").slice(0,2).join(" ")}</span>
+                      <span style={{fontSize:13,fontWeight:600,color:"#355982"}}>{m.name.split(" ").slice(0,2).join(" ")}</span>
                     </div>
                   </td>
                   {m.months.map((mo,i)=>(
                     <td key={i} style={{padding:"10px 8px",textAlign:"center",background:i===mi?"rgba(59,130,246,0.04)":"transparent"}}>
-                      {mo.total===0?<span style={{color:"#cbd5e1",fontSize:11}}>—</span>:
+                      {mo.total===0?<span style={{color:"#9FC0E3",fontSize:11}}>—</span>:
                         <div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:2}}>
-                          <span style={{fontSize:12,fontWeight:700,color:mo.pct===100?"#10b981":mo.pct>0?"#3b82f6":"#94a3b8"}}>{mo.pct}%</span>
-                          <span style={{fontSize:10,color:"#94a3b8"}}>{mo.done}/{mo.total}</span>
+                          <span style={{fontSize:12,fontWeight:700,color:mo.pct===100?"#10b981":mo.pct>0?"#355982":"#6E9ECC"}}>{mo.pct}%</span>
+                          <span style={{fontSize:10,color:"#6E9ECC"}}>{mo.done}/{mo.total}</span>
                         </div>
                       }
                     </td>
@@ -1332,26 +1332,26 @@ function LateSummary({tasks,statuses,year,mi,dlYear,dlMi,holidays,team,cats}){
       </div>
       <table style={{width:"100%",borderCollapse:"collapse",fontSize:12}}>
         <thead>
-          <tr style={{background:"#f8fafc"}}>
+          <tr style={{background:"#F3F8FD"}}>
             {["Task","Category","Owner","Deadline","Completed","Days Late","Notes"].map(h=>(
-              <th key={h} style={{padding:"8px 12px",textAlign:"left",fontSize:10,fontWeight:700,color:"#64748b",textTransform:"uppercase",letterSpacing:"0.5px",borderBottom:"1px solid #e2e8f0",whiteSpace:"nowrap"}}>{h}</th>
+              <th key={h} style={{padding:"8px 12px",textAlign:"left",fontSize:10,fontWeight:700,color:"#4D79A8",textTransform:"uppercase",letterSpacing:"0.5px",borderBottom:"1px solid #D0E1F2",whiteSpace:"nowrap"}}>{h}</th>
             ))}
           </tr>
         </thead>
         <tbody>
           {lateTasks.map(t=>(
-            <tr key={t.id} style={{borderBottom:"1px solid #f1f5f9",background:"#fffbf5"}}>
-              <td style={{padding:"10px 12px",fontSize:13,fontWeight:600,color:"#1e293b",maxWidth:260,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{t.name}</td>
+            <tr key={t.id} style={{borderBottom:"1px solid #F3F8FD",background:"#fffbf5"}}>
+              <td style={{padding:"10px 12px",fontSize:13,fontWeight:600,color:"#355982",maxWidth:260,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{t.name}</td>
               <td style={{padding:"10px 12px"}}><span style={{padding:"2px 7px",borderRadius:4,fontSize:10,fontWeight:700,color:"#fff",background:cc(t.category,cats),whiteSpace:"nowrap"}}>{t.category}</span></td>
               <td style={{padding:"10px 12px"}}>
                 <span style={{padding:"2px 7px",borderRadius:4,fontSize:11,fontWeight:700,color:"#fff",background:tcol(t.owner,team),whiteSpace:"nowrap"}}>{ini(t.owner,team)}</span>
               </td>
-              <td style={{padding:"10px 12px",fontSize:12,color:"#374151",whiteSpace:"nowrap"}}>{ord(t.eff.day)} {MONTHS[t.eff.mi].slice(0,3)}</td>
-              <td style={{padding:"10px 12px",fontSize:12,color:"#374151",whiteSpace:"nowrap"}}>{t.completedDate}</td>
+              <td style={{padding:"10px 12px",fontSize:12,color:"#223A5E",whiteSpace:"nowrap"}}>{ord(t.eff.day)} {MONTHS[t.eff.mi].slice(0,3)}</td>
+              <td style={{padding:"10px 12px",fontSize:12,color:"#223A5E",whiteSpace:"nowrap"}}>{t.completedDate}</td>
               <td style={{padding:"10px 12px"}}>
                 <span style={{padding:"3px 8px",borderRadius:20,fontSize:11,fontWeight:700,color:"#fff",background:t.daysLate>7?"#dc2626":t.daysLate>3?"#ea580c":"#f97316",whiteSpace:"nowrap"}}>+{t.daysLate} day{t.daysLate!==1?"s":""}</span>
               </td>
-              <td style={{padding:"10px 12px",fontSize:11,color:"#64748b",maxWidth:200,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",fontStyle:t.s.notes?"italic":"normal"}}>{t.s.notes||"—"}</td>
+              <td style={{padding:"10px 12px",fontSize:11,color:"#4D79A8",maxWidth:200,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",fontStyle:t.s.notes?"italic":"normal"}}>{t.s.notes||"—"}</td>
             </tr>
           ))}
         </tbody>
@@ -1377,7 +1377,7 @@ function DeadlineManager({tasks,year,mi,dlYear,dlMi,holidays,getSt,patch,cats,te
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",flexWrap:"wrap",gap:12,marginBottom:mHols.length?14:0}}>
           <div>
             <div style={{fontWeight:700,fontSize:16}}>📅 Deadline Manager — Closing {MONTHS[mi]} {year} · Due in {MONTHS[dlMi]} {dlYear}</div>
-            <div style={{fontSize:13,color:"#64748b",marginTop:4}}>Override base deadlines for this month. Weekends and holidays are always skipped forward automatically.</div>
+            <div style={{fontSize:13,color:"#4D79A8",marginTop:4}}>Override base deadlines for this month. Weekends and holidays are always skipped forward automatically.</div>
           </div>
           <div style={{display:"flex",gap:10,alignItems:"center"}}>
             {saved&&<span style={{fontSize:13,color:"#10b981",fontWeight:600}}>✓ Saved!</span>}
@@ -1393,7 +1393,7 @@ function DeadlineManager({tasks,year,mi,dlYear,dlMi,holidays,getSt,patch,cats,te
         )}
       </div>
       <div style={{background:"#fff",borderRadius:12,overflow:"hidden",boxShadow:"0 1px 4px rgba(0,0,0,.06)"}}>
-        <div style={{display:"grid",gridTemplateColumns:"minmax(200px,1fr) 80px 120px 150px 130px 80px",padding:"10px 18px",background:"#f8fafc",borderBottom:"2px solid #e2e8f0",fontSize:11,fontWeight:700,color:"#64748b",textTransform:"uppercase",letterSpacing:"0.5px"}}>
+        <div style={{display:"grid",gridTemplateColumns:"minmax(200px,1fr) 80px 120px 150px 130px 80px",padding:"10px 18px",background:"#F3F8FD",borderBottom:"2px solid #D0E1F2",fontSize:11,fontWeight:700,color:"#4D79A8",textTransform:"uppercase",letterSpacing:"0.5px"}}>
           <div>Task</div><div style={{textAlign:"center"}}>Base Due</div><div style={{textAlign:"center"}}>Adjusted</div><div style={{textAlign:"center"}}>Effective Date</div><div style={{textAlign:"center"}}>Day of Week</div><div style={{textAlign:"center"}}>Reset</div>
         </div>
         {tasks.map(task=>{
@@ -1403,27 +1403,27 @@ function DeadlineManager({tasks,year,mi,dlYear,dlMi,holidays,getSt,patch,cats,te
           const moved=eff.day!==naiveDay(val!==""&&val!=null?parseInt(val):base,dlYear,dlMi)||eff.mi!==dlMi;const hasAdj=val!=="";
           const isDirty=local[task.id]!==undefined;const isDone=getSt(task.id).ownerStatus==="DONE";
           return(
-            <div key={task.id} style={{display:"grid",gridTemplateColumns:"minmax(200px,1fr) 80px 120px 150px 130px 80px",padding:"10px 18px",borderBottom:"1px solid #f1f5f9",alignItems:"center",background:isDirty?"#fefce8":isDone?"#f0fdf4":"#fff"}}>
+            <div key={task.id} style={{display:"grid",gridTemplateColumns:"minmax(200px,1fr) 80px 120px 150px 130px 80px",padding:"10px 18px",borderBottom:"1px solid #F3F8FD",alignItems:"center",background:isDirty?"#fefce8":isDone?"#f0fdf4":"#fff"}}>
               <div style={{paddingRight:12}}>
-                <div style={{fontSize:13,fontWeight:600,color:isDone?"#94a3b8":"#1e293b",textDecoration:isDone?"line-through":"none"}}>{task.name}</div>
+                <div style={{fontSize:13,fontWeight:600,color:isDone?"#6E9ECC":"#355982",textDecoration:isDone?"line-through":"none"}}>{task.name}</div>
                 <div style={{display:"flex",gap:6,marginTop:3,alignItems:"center"}}>
                   <span style={{padding:"1px 6px",borderRadius:4,fontSize:10,fontWeight:700,color:"#fff",background:cc(task.category,cats)}}>{task.category}</span>
                 </div>
               </div>
-              <div style={{textAlign:"center",fontSize:14,fontWeight:700,color:"#64748b"}}>{fmtDeadline(base)}</div>
+              <div style={{textAlign:"center",fontSize:14,fontWeight:700,color:"#4D79A8"}}>{fmtDeadline(base)}</div>
               <div style={{textAlign:"center"}}>
                 <div style={{display:"flex",alignItems:"center",gap:6,justifyContent:"center"}}>
-                  <input type="number" min="1" max={dim} disabled={val==="0"} style={{width:70,padding:"5px 8px",borderRadius:6,border:`2px solid ${isDirty?"#f59e0b":"#e2e8f0"}`,fontSize:13,textAlign:"center",background:val==="0"?"#f1f5f9":isDirty?"#fffbeb":"#f8fafc",fontWeight:600,opacity:val==="0"?.5:1}} placeholder={val==="0"?"EOM":String(base)} value={val==="0"?"":val} onChange={e=>setLocal(p=>({...p,[task.id]:e.target.value}))}/>
+                  <input type="number" min="1" max={dim} disabled={val==="0"} style={{width:70,padding:"5px 8px",borderRadius:6,border:`2px solid ${isDirty?"#f59e0b":"#D0E1F2"}`,fontSize:13,textAlign:"center",background:val==="0"?"#F3F8FD":isDirty?"#fffbeb":"#F3F8FD",fontWeight:600,opacity:val==="0"?.5:1}} placeholder={val==="0"?"EOM":String(base)} value={val==="0"?"":val} onChange={e=>setLocal(p=>({...p,[task.id]:e.target.value}))}/>
                 </div>
-                <label style={{display:"flex",alignItems:"center",gap:4,fontSize:10,color:"#64748b",cursor:"pointer",justifyContent:"center",marginTop:3}}>
+                <label style={{display:"flex",alignItems:"center",gap:4,fontSize:10,color:"#4D79A8",cursor:"pointer",justifyContent:"center",marginTop:3}}>
                   <input type="checkbox" checked={val==="0"} onChange={e=>setLocal(p=>({...p,[task.id]:e.target.checked?"0":""}))}/>
                   End of month
                 </label>
                 {isDirty&&<div style={{fontSize:10,color:"#f59e0b",marginTop:2}}>unsaved</div>}
               </div>
               <div style={{textAlign:"center"}}>
-                <div style={{fontSize:14,fontWeight:700,color:moved?"#7c3aed":hasAdj?"#0891b2":"#1e293b"}}>{ord(eff.day)}</div>
-                <div style={{fontSize:11,color:"#94a3b8"}}>{MONTHS[eff.mi].slice(0,3)} {eff.year}</div>
+                <div style={{fontSize:14,fontWeight:700,color:moved?"#7c3aed":hasAdj?"#0891b2":"#355982"}}>{ord(eff.day)}</div>
+                <div style={{fontSize:11,color:"#6E9ECC"}}>{MONTHS[eff.mi].slice(0,3)} {eff.year}</div>
                 {moved&&<div style={{fontSize:10,color:"#7c3aed",fontWeight:600,marginTop:1}}>↑ auto-skipped</div>}
               </div>
               <div style={{textAlign:"center"}}>
@@ -1431,13 +1431,13 @@ function DeadlineManager({tasks,year,mi,dlYear,dlMi,holidays,getSt,patch,cats,te
                 {(wknd||isHol)&&<div style={{fontSize:10,color:"#dc2626",marginTop:2}}>→ moved to {ord(eff.day)}</div>}
               </div>
               <div style={{textAlign:"center"}}>
-                {hasAdj?<button style={{...S.smBtn,color:"#dc2626",borderColor:"#fca5a5",fontSize:11}} onClick={()=>resetTask(task.id)}>Reset</button>:<span style={{fontSize:11,color:"#cbd5e1"}}>—</span>}
+                {hasAdj?<button style={{...S.smBtn,color:"#dc2626",borderColor:"#fca5a5",fontSize:11}} onClick={()=>resetTask(task.id)}>Reset</button>:<span style={{fontSize:11,color:"#9FC0E3"}}>—</span>}
               </div>
             </div>
           );
         })}
       </div>
-      <div style={{fontSize:12,color:"#94a3b8",textAlign:"right"}}>💡 Deadlines fall in {MONTHS[dlMi]} {dlYear}. Leave "Adjusted" blank to use the base deadline.</div>
+      <div style={{fontSize:12,color:"#6E9ECC",textAlign:"right"}}>💡 Deadlines fall in {MONTHS[dlMi]} {dlYear}. Leave "Adjusted" blank to use the base deadline.</div>
     </div>
   );
 }
@@ -1460,8 +1460,8 @@ function StatusModal({task,getSt,patch,onClose,cats,dlYear,dlMi,holidays}){
           <div style={{flex:1}}>
             <span style={{fontSize:11,fontWeight:700,color:"#fff",padding:"2px 8px",borderRadius:4,textTransform:"uppercase",background:cc(task.category,cats)}}>{task.category}</span>
             <div style={{fontSize:16,fontWeight:700,marginTop:8}}>{task.name}</div>
-            <div style={{fontSize:12,color:"#64748b",marginTop:3}}>
-              Base: <strong>{fmtDeadline(task.deadlineDay)}</strong> · Effective: <strong style={{color:eff.day!==naiveDay(local.adjustedDeadline!=null?local.adjustedDeadline:task.deadlineDay,dlYear,dlMi)||eff.mi!==dlMi?"#7c3aed":"#374151"}}>{ord(eff.day)} {MONTHS[eff.mi].slice(0,3)} {eff.year}</strong>
+            <div style={{fontSize:12,color:"#4D79A8",marginTop:3}}>
+              Base: <strong>{fmtDeadline(task.deadlineDay)}</strong> · Effective: <strong style={{color:eff.day!==naiveDay(local.adjustedDeadline!=null?local.adjustedDeadline:task.deadlineDay,dlYear,dlMi)||eff.mi!==dlMi?"#7c3aed":"#223A5E"}}>{ord(eff.day)} {MONTHS[eff.mi].slice(0,3)} {eff.year}</strong>
               {(eff.day!==naiveDay(local.adjustedDeadline!=null?local.adjustedDeadline:task.deadlineDay,dlYear,dlMi)||eff.mi!==dlMi)&&<span style={{color:"#7c3aed"}}> (adjusted for weekends/holidays)</span>}
             </div>
           </div>
@@ -1478,12 +1478,12 @@ function StatusModal({task,getSt,patch,onClose,cats,dlYear,dlMi,holidays}){
           </FRow>
           <FRow label={<>Adjusted Deadline <span style={{color:"#7c3aed",fontWeight:400,textTransform:"none",fontSize:11}}>(this month only)</span></>}>
             <div style={{display:"flex",alignItems:"center",gap:10,flexWrap:"wrap"}}>
-              <input type="number" min="1" max="31" disabled={local.adjustedDeadline===0} style={{...S.inp,width:80,...(local.adjustedDeadline===0?{opacity:.5,background:"#f1f5f9"}:{})}} placeholder={task.deadlineDay===0?"EOM":task.deadlineDay} value={local.adjustedDeadline===0?"":(local.adjustedDeadline??"")} onChange={e=>setLocal(p=>({...p,adjustedDeadline:e.target.value?parseInt(e.target.value):null}))}/>
-              <label style={{display:"flex",alignItems:"center",gap:5,fontSize:12,color:"#374151",cursor:"pointer"}}>
+              <input type="number" min="1" max="31" disabled={local.adjustedDeadline===0} style={{...S.inp,width:80,...(local.adjustedDeadline===0?{opacity:.5,background:"#F3F8FD"}:{})}} placeholder={task.deadlineDay===0?"EOM":task.deadlineDay} value={local.adjustedDeadline===0?"":(local.adjustedDeadline??"")} onChange={e=>setLocal(p=>({...p,adjustedDeadline:e.target.value?parseInt(e.target.value):null}))}/>
+              <label style={{display:"flex",alignItems:"center",gap:5,fontSize:12,color:"#223A5E",cursor:"pointer"}}>
                 <input type="checkbox" checked={local.adjustedDeadline===0} onChange={e=>setLocal(p=>({...p,adjustedDeadline:e.target.checked?0:null}))}/>
                 End of month
               </label>
-              <span style={{fontSize:12,color:"#64748b"}}>weekends & holidays auto-skipped</span>
+              <span style={{fontSize:12,color:"#4D79A8"}}>weekends & holidays auto-skipped</span>
               {local.adjustedDeadline!=null&&<button style={S.cancelBtn} onClick={()=>setLocal(p=>({...p,adjustedDeadline:null}))}>Clear</button>}
             </div>
           </FRow>
@@ -1517,7 +1517,7 @@ function EditTaskModal({task,onClose,onSave,onDelete,team,cats,setCats,scope,set
         <div style={S.mHdr}>
           <div>
             <div style={{fontSize:16,fontWeight:700}}>{isNew?"➕ Add New Task":"✏ Edit Task"}</div>
-            <div style={{fontSize:12,color:"#64748b",marginTop:3}}>Deadline day = day in the following month (e.g. 5 = 5th of next month)</div>
+            <div style={{fontSize:12,color:"#4D79A8",marginTop:3}}>Deadline day = day in the following month (e.g. 5 = 5th of next month)</div>
           </div>
           <button style={S.xBtn} onClick={onClose}>✕</button>
         </div>
@@ -1539,8 +1539,8 @@ function EditTaskModal({task,onClose,onSave,onDelete,team,cats,setCats,scope,set
             <FRow label="Start Day"><input type="number" min="1" max="31" style={S.inp} value={form.startDay} onChange={e=>setForm(p=>({...p,startDay:parseInt(e.target.value)||1}))}/></FRow>
             <FRow label="Deadline Day (of following month) *">
               <div style={{display:"flex",alignItems:"center",gap:8}}>
-                <input type="number" min="1" max="31" disabled={form.deadlineDay===0} style={{...S.inp,...(form.deadlineDay===0?{opacity:.5,background:"#f1f5f9"}:{})}} placeholder={form.deadlineDay===0?"EOM":""} value={form.deadlineDay===0?"":form.deadlineDay} onChange={e=>setForm(p=>({...p,deadlineDay:parseInt(e.target.value)||15}))}/>
-                <label style={{display:"flex",alignItems:"center",gap:5,fontSize:12,color:"#374151",cursor:"pointer",whiteSpace:"nowrap"}}>
+                <input type="number" min="1" max="31" disabled={form.deadlineDay===0} style={{...S.inp,...(form.deadlineDay===0?{opacity:.5,background:"#F3F8FD"}:{})}} placeholder={form.deadlineDay===0?"EOM":""} value={form.deadlineDay===0?"":form.deadlineDay} onChange={e=>setForm(p=>({...p,deadlineDay:parseInt(e.target.value)||15}))}/>
+                <label style={{display:"flex",alignItems:"center",gap:5,fontSize:12,color:"#223A5E",cursor:"pointer",whiteSpace:"nowrap"}}>
                   <input type="checkbox" checked={form.deadlineDay===0} onChange={e=>setForm(p=>({...p,deadlineDay:e.target.checked?0:15}))}/>
                   End of month
                 </label>
@@ -1557,7 +1557,7 @@ function EditTaskModal({task,onClose,onSave,onDelete,team,cats,setCats,scope,set
         <div style={{...S.mFtr,justifyContent:"space-between"}}>
           <div>{onDelete&&<button style={{...S.smBtn,color:"#dc2626",borderColor:"#fca5a5"}} onClick={onDelete}>🗑 Delete</button>}</div>
           <div style={{display:"flex",gap:10,alignItems:"center"}}>
-            <span style={{fontSize:11,color:"#64748b"}}>Apply to</span>
+            <span style={{fontSize:11,color:"#4D79A8"}}>Apply to</span>
               <select style={{...S.sel,fontSize:12}} value={scope} onChange={e=>setScope(e.target.value)} title="Where should this change apply?">
                 <option value="forward">{MONTHS[mi].slice(0,3)} {year} and all later months</option>
                 <option value="month">{MONTHS[mi].slice(0,3)} {year} only</option>
@@ -1598,9 +1598,9 @@ function SettingsView({team,setTeam,tasks,setTasks,cats,setCats,holidays,setHoli
   return(
     <div style={{display:"flex",gap:20,alignItems:"flex-start",maxWidth:1100}}>
       <div style={{width:180,flexShrink:0,background:"#fff",borderRadius:12,padding:"12px 8px",boxShadow:"0 1px 4px rgba(0,0,0,.06)"}}>
-        <div style={{fontSize:11,fontWeight:700,color:"#94a3b8",textTransform:"uppercase",letterSpacing:"0.5px",padding:"4px 12px 10px"}}>Settings</div>
+        <div style={{fontSize:11,fontWeight:700,color:"#6E9ECC",textTransform:"uppercase",letterSpacing:"0.5px",padding:"4px 12px 10px"}}>Settings</div>
         {[["tasks","📋 Tasks"],["categories","🏷 Categories"],["team","👥 Team"],["holidays","🎌 Holidays"]].map(([v,l])=>(
-          <button key={v} style={{display:"block",width:"100%",textAlign:"left",padding:"9px 14px",borderRadius:8,border:"none",cursor:"pointer",fontSize:14,fontWeight:tab===v?700:400,background:tab===v?"#eff6ff":"transparent",color:tab===v?"#1d4ed8":"#374151",marginBottom:2}} onClick={()=>setTab(v)}>{l}</button>
+          <button key={v} style={{display:"block",width:"100%",textAlign:"left",padding:"9px 14px",borderRadius:8,border:"none",cursor:"pointer",fontSize:14,fontWeight:tab===v?700:400,background:tab===v?"#D0E1F2":"transparent",color:tab===v?"#355982":"#223A5E",marginBottom:2}} onClick={()=>setTab(v)}>{l}</button>
         ))}
       </div>
       <div style={{flex:1,display:"flex",flexDirection:"column",gap:16}}>
@@ -1613,42 +1613,42 @@ function SettingsView({team,setTeam,tasks,setTasks,cats,setCats,holidays,setHoli
                 <option value="All">All Owners</option>
                 {team.filter(m=>m.active!==false||tasks.some(t=>t.owner===m.name)).map(m=><option key={m.name} value={m.name}>{m.initials} – {m.name.split(" ")[0]}</option>)}
               </select>
-              <span style={{fontSize:12,color:"#64748b"}}>Changes apply to</span>
+              <span style={{fontSize:12,color:"#4D79A8"}}>Changes apply to</span>
               <select style={{...S.sel,fontSize:12}} value={scope} onChange={e=>setScope(e.target.value)} title="Where should this change apply?">
                 <option value="forward">{MONTHS[mi].slice(0,3)} {year} and all later months</option>
                 <option value="month">{MONTHS[mi].slice(0,3)} {year} only</option>
               </select>
               <button style={{...S.addBtn,height:36}} onClick={()=>setEditTask(false)}>+ Add Task</button>
             </div>
-            {visible.length===0&&<div style={{textAlign:"center",padding:"30px",color:"#94a3b8"}}>{filter.trim()||ownerFilter!=="All"?"No tasks match your filters.":'No tasks. Click "+ Add Task".'}</div>}
+            {visible.length===0&&<div style={{textAlign:"center",padding:"30px",color:"#6E9ECC"}}>{filter.trim()||ownerFilter!=="All"?"No tasks match your filters.":'No tasks. Click "+ Add Task".'}</div>}
             {visible.length>0&&(
               <>
-                <div style={{display:"grid",gridTemplateColumns:"28px minmax(180px,1fr) 110px 110px 80px 90px 80px",padding:"8px 10px",background:"#f8fafc",borderRadius:8,marginBottom:4,fontSize:11,fontWeight:700,color:"#64748b",textTransform:"uppercase",letterSpacing:"0.5px"}}>
+                <div style={{display:"grid",gridTemplateColumns:"28px minmax(180px,1fr) 110px 110px 80px 90px 80px",padding:"8px 10px",background:"#F3F8FD",borderRadius:8,marginBottom:4,fontSize:11,fontWeight:700,color:"#4D79A8",textTransform:"uppercase",letterSpacing:"0.5px"}}>
                   <div/><div>Task</div><div style={{textAlign:"center"}}>Category</div><div style={{textAlign:"center"}}>Owner</div><div style={{textAlign:"center"}}>Start</div><div style={{textAlign:"center"}}>Deadline</div><div style={{textAlign:"center"}}>Actions</div>
                 </div>
                 {visible.map(task=>{
                   const gi=tasks.findIndex(t=>t.id===task.id);
                   return(
-                    <div key={task.id} className="trow" style={{display:"grid",gridTemplateColumns:"28px minmax(180px,1fr) 110px 110px 80px 90px 80px",padding:"9px 10px",borderRadius:8,marginBottom:2,alignItems:"center",background:"#fff",border:"1px solid #f1f5f9"}}>
+                    <div key={task.id} className="trow" style={{display:"grid",gridTemplateColumns:"28px minmax(180px,1fr) 110px 110px 80px 90px 80px",padding:"9px 10px",borderRadius:8,marginBottom:2,alignItems:"center",background:"#fff",border:"1px solid #F3F8FD"}}>
                       <div style={{display:"flex",flexDirection:"column",gap:1}}>
                         <button style={{...S.iconBtn,padding:"1px 4px",fontSize:10}} onClick={()=>moveTask(task.id,-1)} disabled={gi===0}>▲</button>
                         <button style={{...S.iconBtn,padding:"1px 4px",fontSize:10}} onClick={()=>moveTask(task.id,1)} disabled={gi===tasks.length-1}>▼</button>
                       </div>
-                      <div style={{paddingLeft:6,paddingRight:10,minWidth:0}}><div style={{fontSize:13,fontWeight:600,color:"#1e293b",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{task.name}</div></div>
+                      <div style={{paddingLeft:6,paddingRight:10,minWidth:0}}><div style={{fontSize:13,fontWeight:600,color:"#355982",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{task.name}</div></div>
                       <div style={{textAlign:"center"}}>
-                        <select style={{padding:"3px 6px",borderRadius:5,border:"1px solid #e2e8f0",fontSize:12,background:"#f8fafc",maxWidth:105,cursor:"pointer"}} value={task.category} onChange={e=>setTasks(tasks.map(x=>x.id===task.id?{...x,category:e.target.value}:x))}>
+                        <select style={{padding:"3px 6px",borderRadius:5,border:"1px solid #D0E1F2",fontSize:12,background:"#F3F8FD",maxWidth:105,cursor:"pointer"}} value={task.category} onChange={e=>setTasks(tasks.map(x=>x.id===task.id?{...x,category:e.target.value}:x))}>
                           {catNames.map(c=><option key={c} value={c}>{c}</option>)}
                         </select>
                       </div>
                       <div style={{textAlign:"center"}}>
-                        <select style={{padding:"3px 6px",borderRadius:5,border:"1px solid #e2e8f0",fontSize:12,background:"#f8fafc",maxWidth:105,cursor:"pointer"}} value={task.owner} onChange={e=>setTasks(tasks.map(x=>x.id===task.id?{...x,owner:e.target.value}:x))}>
+                        <select style={{padding:"3px 6px",borderRadius:5,border:"1px solid #D0E1F2",fontSize:12,background:"#F3F8FD",maxWidth:105,cursor:"pointer"}} value={task.owner} onChange={e=>setTasks(tasks.map(x=>x.id===task.id?{...x,owner:e.target.value}:x))}>
                           {team.filter(m=>m.active!==false||m.name===task.owner).map(m=><option key={m.name} value={m.name}>{m.name.split(" ")[0]}</option>)}
                         </select>
                       </div>
-                      <div style={{textAlign:"center"}}><NumCell style={{width:52,padding:"3px 6px",borderRadius:5,border:"1px solid #e2e8f0",fontSize:12,textAlign:"center",background:"#f8fafc"}} value={task.startDay} onCommit={n=>setTasks(tasks.map(x=>x.id===task.id?{...x,startDay:n}:x))}/></div>
+                      <div style={{textAlign:"center"}}><NumCell style={{width:52,padding:"3px 6px",borderRadius:5,border:"1px solid #D0E1F2",fontSize:12,textAlign:"center",background:"#F3F8FD"}} value={task.startDay} onCommit={n=>setTasks(tasks.map(x=>x.id===task.id?{...x,startDay:n}:x))}/></div>
                       <div style={{textAlign:"center",display:"flex",flexDirection:"column",alignItems:"center",gap:2}}>
-                        <NumCell disabled={task.deadlineDay===0} title={task.deadlineDay===0?"End of month":undefined} style={{width:52,padding:"3px 6px",borderRadius:5,border:"1px solid #e2e8f0",fontSize:12,textAlign:"center",background:task.deadlineDay===0?"#f1f5f9":"#f8fafc",opacity:task.deadlineDay===0?.5:1}} placeholder={task.deadlineDay===0?"EOM":""} value={task.deadlineDay} onCommit={n=>setTasks(tasks.map(x=>x.id===task.id?{...x,deadlineDay:n}:x))}/>
-                        <label style={{display:"flex",alignItems:"center",gap:2,fontSize:9,color:"#64748b",cursor:"pointer",whiteSpace:"nowrap"}}>
+                        <NumCell disabled={task.deadlineDay===0} title={task.deadlineDay===0?"End of month":undefined} style={{width:52,padding:"3px 6px",borderRadius:5,border:"1px solid #D0E1F2",fontSize:12,textAlign:"center",background:task.deadlineDay===0?"#F3F8FD":"#F3F8FD",opacity:task.deadlineDay===0?.5:1}} placeholder={task.deadlineDay===0?"EOM":""} value={task.deadlineDay} onCommit={n=>setTasks(tasks.map(x=>x.id===task.id?{...x,deadlineDay:n}:x))}/>
+                        <label style={{display:"flex",alignItems:"center",gap:2,fontSize:9,color:"#4D79A8",cursor:"pointer",whiteSpace:"nowrap"}}>
                           <input type="checkbox" style={{width:10,height:10}} checked={task.deadlineDay===0} onChange={e=>setTasks(tasks.map(x=>x.id===task.id?{...x,deadlineDay:e.target.checked?0:15}:x))}/>
                           EOM
                         </label>
@@ -1671,12 +1671,12 @@ function SettingsView({team,setTeam,tasks,setTasks,cats,setCats,holidays,setHoli
               const tc=tasks.filter(t=>t.category===cat.name).length;
               const isEd=editCat?.idx===idx;
               return(
-                <div key={idx} style={{display:"flex",alignItems:"center",gap:10,padding:"10px 12px",background:"#f8fafc",borderRadius:8,marginBottom:6,border:isEd?"2px solid #3b82f6":"2px solid transparent"}}>
+                <div key={idx} style={{display:"flex",alignItems:"center",gap:10,padding:"10px 12px",background:"#F3F8FD",borderRadius:8,marginBottom:6,border:isEd?"2px solid #355982":"2px solid transparent"}}>
                   <div style={{width:28,height:28,borderRadius:6,background:isEd?editCat.color:cat.color,flexShrink:0,border:"2px solid rgba(0,0,0,.1)",cursor:"pointer"}} onClick={()=>!isEd&&setEditCat({idx,name:cat.name,color:cat.color})}/>
                   {isEd?(
                     <div style={{flex:1,display:"flex",flexDirection:"column",gap:8}}>
                       <input style={{...S.inp,fontSize:14,padding:"6px 10px"}} value={editCat.name} onChange={e=>setEditCat(p=>({...p,name:e.target.value}))} autoFocus/>
-                      <div style={{display:"flex",gap:4,flexWrap:"wrap"}}>{palette.map(c=><div key={c} onClick={()=>setEditCat(p=>({...p,color:c}))} style={{width:22,height:22,borderRadius:4,background:c,cursor:"pointer",border:editCat.color===c?"3px solid #0f172a":"2px solid transparent",flexShrink:0}}/>)}</div>
+                      <div style={{display:"flex",gap:4,flexWrap:"wrap"}}>{palette.map(c=><div key={c} onClick={()=>setEditCat(p=>({...p,color:c}))} style={{width:22,height:22,borderRadius:4,background:c,cursor:"pointer",border:editCat.color===c?"3px solid #223A5E":"2px solid transparent",flexShrink:0}}/>)}</div>
                       <div style={{display:"flex",gap:8}}>
                         <button style={S.saveBtn} onClick={()=>{const old=cats[editCat.idx].name,nw=editCat.name.trim();const nc=cats.map((c,i)=>i===editCat.idx?{name:nw,color:editCat.color}:c);setCats(nc);if(old!==nw)setTasks(tasks.map(t=>t.category===old?{...t,category:nw}:t));setEditCat(null);}}>Save</button>
                         <button style={S.cancelBtn} onClick={()=>setEditCat(null)}>Cancel</button>
@@ -1684,7 +1684,7 @@ function SettingsView({team,setTeam,tasks,setTasks,cats,setCats,holidays,setHoli
                     </div>
                   ):(
                     <>
-                      <div style={{flex:1}}><div style={{fontWeight:600,fontSize:14}}>{cat.name}</div><div style={{fontSize:12,color:"#64748b"}}>{tc} task{tc!==1?"s":""}</div></div>
+                      <div style={{flex:1}}><div style={{fontWeight:600,fontSize:14}}>{cat.name}</div><div style={{fontSize:12,color:"#4D79A8"}}>{tc} task{tc!==1?"s":""}</div></div>
                       <div style={{display:"flex",gap:4}}>
                         <button style={S.smBtn} onClick={()=>setEditCat({idx,name:cat.name,color:cat.color})}>Edit</button>
                         <button style={{...S.smBtn,color:"#dc2626",borderColor:"#fca5a5"}} onClick={()=>{if(tc>0){alert(`Can't delete — ${tc} tasks use this category.`);return;}if(window.confirm(`Delete "${cat.name}"?`))setCats(cats.filter((_,i)=>i!==idx));}}>Delete</button>
@@ -1694,10 +1694,10 @@ function SettingsView({team,setTeam,tasks,setTasks,cats,setCats,holidays,setHoli
                 </div>
               );
             })}
-            <div style={{display:"flex",gap:8,marginTop:14,alignItems:"center",padding:"12px",background:"#f0f7ff",borderRadius:8,border:"1px dashed #93c5fd",flexWrap:"wrap"}}>
+            <div style={{display:"flex",gap:8,marginTop:14,alignItems:"center",padding:"12px",background:"#D0E1F2",borderRadius:8,border:"1px dashed #9FC0E3",flexWrap:"wrap"}}>
               <div style={{width:28,height:28,borderRadius:6,background:nCatC,flexShrink:0,border:"2px solid rgba(0,0,0,.1)"}}/>
               <input style={{...S.inp,flex:1,minWidth:120}} placeholder="New category name" value={nCatN} onChange={e=>setNCatN(e.target.value)}/>
-              <div style={{display:"flex",gap:3,flexWrap:"wrap"}}>{palette.slice(0,10).map(c=><div key={c} onClick={()=>setNCatC(c)} style={{width:20,height:20,borderRadius:4,background:c,cursor:"pointer",border:nCatC===c?"3px solid #0f172a":"2px solid transparent"}}/>)}</div>
+              <div style={{display:"flex",gap:3,flexWrap:"wrap"}}>{palette.slice(0,10).map(c=><div key={c} onClick={()=>setNCatC(c)} style={{width:20,height:20,borderRadius:4,background:c,cursor:"pointer",border:nCatC===c?"3px solid #223A5E":"2px solid transparent"}}/>)}</div>
               <button style={S.addBtn} onClick={()=>{if(!nCatN.trim())return;setCats([...cats,{name:nCatN.trim(),color:nCatC}]);setNCatN("");}}>+ Add</button>
             </div>
           </SCard>
@@ -1709,14 +1709,14 @@ function SettingsView({team,setTeam,tasks,setTasks,cats,setCats,holidays,setHoli
               const tc=tasks.filter(t=>t.owner===m.name).length;
               const isEd=editMem?.idx===i;
               return(
-                <div key={i} style={{padding:"10px 12px",background:"#f8fafc",borderRadius:8,marginBottom:6,border:isEd?"2px solid #3b82f6":"2px solid transparent"}}>
+                <div key={i} style={{padding:"10px 12px",background:"#F3F8FD",borderRadius:8,marginBottom:6,border:isEd?"2px solid #355982":"2px solid transparent"}}>
                   {isEd?(
                     <div style={{display:"flex",flexDirection:"column",gap:10}}>
                       <div style={{display:"grid",gridTemplateColumns:"1fr 100px",gap:10}}>
-                        <FRow label="Full Name (locked - history uses it)"><input style={{...S.inp,background:"#f1f5f9",color:"#64748b"}} value={editMem.name} disabled/></FRow>
+                        <FRow label="Full Name (locked - history uses it)"><input style={{...S.inp,background:"#F3F8FD",color:"#4D79A8"}} value={editMem.name} disabled/></FRow>
                         <FRow label="Initials"><input style={S.inp} value={editMem.initials} maxLength={3} onChange={e=>setEditMem(p=>({...p,initials:e.target.value.toUpperCase()}))}/></FRow>
                       </div>
-                      <FRow label="Color"><div style={{display:"flex",gap:5,flexWrap:"wrap"}}>{tColors.map(c=><div key={c} onClick={()=>setEditMem(p=>({...p,color:c}))} style={{width:26,height:26,borderRadius:"50%",background:c,cursor:"pointer",border:editMem.color===c?"3px solid #0f172a":"2px solid transparent",flexShrink:0}}/>)}</div></FRow>
+                      <FRow label="Color"><div style={{display:"flex",gap:5,flexWrap:"wrap"}}>{tColors.map(c=><div key={c} onClick={()=>setEditMem(p=>({...p,color:c}))} style={{width:26,height:26,borderRadius:"50%",background:c,cursor:"pointer",border:editMem.color===c?"3px solid #223A5E":"2px solid transparent",flexShrink:0}}/>)}</div></FRow>
                       <div style={{display:"flex",gap:8}}>
                         <button style={S.saveBtn} onClick={()=>{setTeam(team.map((x,j)=>j===editMem.idx?{...x,initials:editMem.initials.trim().slice(0,3),color:editMem.color}:x));setEditMem(null);}}>Save</button>
                         <button style={S.cancelBtn} onClick={()=>setEditMem(null)}>Cancel</button>
@@ -1725,7 +1725,7 @@ function SettingsView({team,setTeam,tasks,setTasks,cats,setCats,holidays,setHoli
                   ):(
                     <div style={{display:"flex",alignItems:"center",gap:12}}>
                       <div style={{width:38,height:38,borderRadius:"50%",background:m.color,display:"flex",alignItems:"center",justifyContent:"center",color:"#fff",fontWeight:700,fontSize:13,flexShrink:0}}>{m.initials}</div>
-                      <div style={{flex:1,opacity:m.active===false?.55:1}}><div style={{fontWeight:600,fontSize:14}}>{m.name}{m.active===false&&<span style={{marginLeft:8,fontSize:10,fontWeight:700,color:"#92400e",background:"#fef3c7",borderRadius:4,padding:"1px 6px"}}>INACTIVE</span>}</div><div style={{fontSize:12,color:"#64748b"}}>{tc} task{tc!==1?"s":""} this month</div></div>
+                      <div style={{flex:1,opacity:m.active===false?.55:1}}><div style={{fontWeight:600,fontSize:14}}>{m.name}{m.active===false&&<span style={{marginLeft:8,fontSize:10,fontWeight:700,color:"#92400e",background:"#fef3c7",borderRadius:4,padding:"1px 6px"}}>INACTIVE</span>}</div><div style={{fontSize:12,color:"#4D79A8"}}>{tc} task{tc!==1?"s":""} this month</div></div>
                       <div style={{display:"flex",gap:6}}>
                         <button style={S.smBtn} onClick={()=>setEditMem({idx:i,...m})}>Edit</button>
                         <button style={m.active===false?{...S.smBtn,color:"#166534",borderColor:"#86efac"}:{...S.smBtn,color:"#dc2626",borderColor:"#fca5a5"}} onClick={()=>{if(m.active===false){setTeam(team.map((x,j)=>j===i?{...x,active:true}:x));return;}if(tc>0&&!window.confirm(`${m.name} still owns ${tc} task${tc!==1?"s":""} this month. Deactivate anyway? (Past months keep their name.)`))return;setTeam(team.map((x,j)=>j===i?{...x,active:false}:x));}}>{m.active===false?"Reactivate":"Deactivate"}</button>
@@ -1769,7 +1769,7 @@ function HolidaysPanel({year,mi,dlYear,dlMi,holidays,setHolidays}){
 
   return(
     <SCard title="🎌 Holidays" sub={`Holidays in the deadline month cause tasks to auto-skip forward. Currently showing: closing ${MONTHS[mi]} ${year}, deadlines in ${MONTHS[dlMi]} ${dlYear}.`}>
-      <div style={{padding:"8px 12px",background:"#eff6ff",borderRadius:8,border:"1px solid #bfdbfe",fontSize:12,color:"#1e40af",marginBottom:14}}>
+      <div style={{padding:"8px 12px",background:"#D0E1F2",borderRadius:8,border:"1px solid #9FC0E3",fontSize:12,color:"#355982",marginBottom:14}}>
         💡 Since you are closing <strong>{MONTHS[mi]} {year}</strong>, deadlines fall in <strong>{MONTHS[dlMi]} {dlYear}</strong>. Add holidays for <strong>{MONTHS[dlMi]}</strong> below so deadlines skip those days.
       </div>
       {MONTHS.map((m,i)=>{
@@ -1780,27 +1780,27 @@ function HolidaysPanel({year,mi,dlYear,dlMi,holidays,setHolidays}){
         const isDlMonth=i===dlMi;
         const sugg=(DEFAULT_HOLIDAYS[`${hYear}-${i}`]||[]).filter(s=>!hs.some(h=>h.name===s.name));
         return(
-          <div key={i} style={{borderRadius:8,marginBottom:6,border:isOpen?"2px solid #3b82f6":isDlMonth?"1px solid #bfdbfe":"1px solid #e2e8f0",overflow:"hidden"}}>
-            <div style={{display:"flex",alignItems:"center",gap:12,padding:"10px 14px",background:isOpen?"#eff6ff":isDlMonth?"#f8faff":"#f8fafc",cursor:"pointer"}} onClick={()=>setEditingMi(isOpen?null:i)}>
-              <div style={{width:48,fontSize:13,fontWeight:700,color:isOpen?"#1d4ed8":isDlMonth?"#1e40af":"#374151"}}>{m.slice(0,3)}{isDlMonth&&<span style={{fontSize:10,marginLeft:4,color:"#3b82f6"}}>← deadlines</span>}</div>
+          <div key={i} style={{borderRadius:8,marginBottom:6,border:isOpen?"2px solid #355982":isDlMonth?"1px solid #9FC0E3":"1px solid #D0E1F2",overflow:"hidden"}}>
+            <div style={{display:"flex",alignItems:"center",gap:12,padding:"10px 14px",background:isOpen?"#D0E1F2":isDlMonth?"#D0E1F2":"#F3F8FD",cursor:"pointer"}} onClick={()=>setEditingMi(isOpen?null:i)}>
+              <div style={{width:48,fontSize:13,fontWeight:700,color:isOpen?"#355982":isDlMonth?"#355982":"#223A5E"}}>{m.slice(0,3)}{isDlMonth&&<span style={{fontSize:10,marginLeft:4,color:"#355982"}}>← deadlines</span>}</div>
               <div style={{flex:1,display:"flex",gap:6,flexWrap:"wrap"}}>
-                {hs.length===0?<span style={{fontSize:12,color:"#cbd5e1"}}>No holidays</span>:hs.map((h,j)=>(
+                {hs.length===0?<span style={{fontSize:12,color:"#9FC0E3"}}>No holidays</span>:hs.map((h,j)=>(
                   <span key={j} style={{padding:"2px 8px",borderRadius:4,background:"#fef9c3",color:"#92400e",fontSize:11,fontWeight:700,border:"1px solid #fde047",display:"flex",alignItems:"center",gap:4}}>
                     {ord(h.day)}: {h.name}
                     {isOpen&&<span style={{cursor:"pointer",color:"#dc2626",fontWeight:900,marginLeft:2}} onClick={e=>{e.stopPropagation();removeHol(i,j);}}>×</span>}
                   </span>
                 ))}
               </div>
-              <span style={{fontSize:12,color:"#94a3b8"}}>{isOpen?"▲":"▼"}</span>
+              <span style={{fontSize:12,color:"#6E9ECC"}}>{isOpen?"▲":"▼"}</span>
             </div>
             {isOpen&&(
-              <div style={{padding:"14px 16px",background:"#fff",borderTop:"1px solid #e2e8f0"}}>
+              <div style={{padding:"14px 16px",background:"#fff",borderTop:"1px solid #D0E1F2"}}>
                 {sugg.length>0&&(
                   <div style={{marginBottom:12}}>
-                    <div style={{fontSize:11,color:"#94a3b8",textTransform:"uppercase",letterSpacing:"0.5px",marginBottom:6}}>Quick Add</div>
+                    <div style={{fontSize:11,color:"#6E9ECC",textTransform:"uppercase",letterSpacing:"0.5px",marginBottom:6}}>Quick Add</div>
                     <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
                       {sugg.map((s,si)=>(
-                        <button key={si} style={{padding:"4px 10px",borderRadius:6,border:"1px solid #e2e8f0",background:"#f8fafc",fontSize:12,cursor:"pointer",color:"#374151"}}
+                        <button key={si} style={{padding:"4px 10px",borderRadius:6,border:"1px solid #D0E1F2",background:"#F3F8FD",fontSize:12,cursor:"pointer",color:"#223A5E"}}
                           onClick={()=>{const key2=`${hYear}-${i}`;const list=[...((holidays||{})[key2]||[])];setHolidays({...(holidays||{}),[key2]:[...list,s].sort((a,b)=>a.day-b.day)});}}>
                           + {s.name} ({ord(s.day)})
                         </button>
@@ -1810,14 +1810,14 @@ function HolidaysPanel({year,mi,dlYear,dlMi,holidays,setHolidays}){
                 )}
                 <div style={{display:"flex",gap:8,alignItems:"flex-end"}}>
                   <div style={{display:"flex",flexDirection:"column",gap:4}}>
-                    <label style={{fontSize:11,fontWeight:700,color:"#374151",textTransform:"uppercase",letterSpacing:"0.5px"}}>Day</label>
-                    <input type="number" min="1" max="31" style={{width:64,padding:"7px 10px",borderRadius:6,border:"1px solid #e2e8f0",fontSize:13,textAlign:"center"}} placeholder="15" value={nd} onChange={e=>setNd(e.target.value)} onKeyDown={e=>e.key==="Enter"&&addHol(i)}/>
+                    <label style={{fontSize:11,fontWeight:700,color:"#223A5E",textTransform:"uppercase",letterSpacing:"0.5px"}}>Day</label>
+                    <input type="number" min="1" max="31" style={{width:64,padding:"7px 10px",borderRadius:6,border:"1px solid #D0E1F2",fontSize:13,textAlign:"center"}} placeholder="15" value={nd} onChange={e=>setNd(e.target.value)} onKeyDown={e=>e.key==="Enter"&&addHol(i)}/>
                   </div>
                   <div style={{flex:1,display:"flex",flexDirection:"column",gap:4}}>
-                    <label style={{fontSize:11,fontWeight:700,color:"#374151",textTransform:"uppercase",letterSpacing:"0.5px"}}>Holiday Name</label>
-                    <input style={{padding:"7px 12px",borderRadius:6,border:"1px solid #e2e8f0",fontSize:13,width:"100%"}} placeholder="e.g. Company Outing" value={nn} onChange={e=>setNn(e.target.value)} onKeyDown={e=>e.key==="Enter"&&addHol(i)}/>
+                    <label style={{fontSize:11,fontWeight:700,color:"#223A5E",textTransform:"uppercase",letterSpacing:"0.5px"}}>Holiday Name</label>
+                    <input style={{padding:"7px 12px",borderRadius:6,border:"1px solid #D0E1F2",fontSize:13,width:"100%"}} placeholder="e.g. Company Outing" value={nn} onChange={e=>setNn(e.target.value)} onKeyDown={e=>e.key==="Enter"&&addHol(i)}/>
                   </div>
-                  <button style={{padding:"7px 16px",borderRadius:6,border:"none",background:"#3b82f6",color:"#fff",fontSize:13,fontWeight:600,cursor:"pointer",height:36}} onClick={()=>addHol(i)}>+ Add</button>
+                  <button style={{padding:"7px 16px",borderRadius:6,border:"none",background:"#355982",color:"#fff",fontSize:13,fontWeight:600,cursor:"pointer",height:36}} onClick={()=>addHol(i)}>+ Add</button>
                 </div>
               </div>
             )}
@@ -1841,12 +1841,12 @@ function HolidayModal({year,mi,holidays,setHolidays,onClose,closingMonth}){
         <div style={S.mHdr}>
           <div>
             <div style={{fontSize:16,fontWeight:700}}>🎌 Holidays — {MONTHS[mi]} {year}</div>
-            <div style={{fontSize:12,color:"#64748b",marginTop:3}}>Deadlines for the {closingMonth} close fall in this month. Holidays here are auto-skipped.</div>
+            <div style={{fontSize:12,color:"#4D79A8",marginTop:3}}>Deadlines for the {closingMonth} close fall in this month. Holidays here are auto-skipped.</div>
           </div>
           <button style={S.xBtn} onClick={onClose}>✕</button>
         </div>
         <div style={S.mBody}>
-          {list.length===0&&<div style={{color:"#94a3b8",fontSize:14,textAlign:"center",padding:"12px 0"}}>No holidays set.</div>}
+          {list.length===0&&<div style={{color:"#6E9ECC",fontSize:14,textAlign:"center",padding:"12px 0"}}>No holidays set.</div>}
           {list.map((h,i)=>(
             <div key={i} style={{display:"flex",alignItems:"center",gap:10,padding:"8px 12px",background:"#fffbeb",borderRadius:8,border:"1px solid #fde68a",marginBottom:6}}>
               <span style={{fontWeight:700,fontSize:14,color:"#92400e",minWidth:28}}>{ord(h.day)}</span>
@@ -1856,7 +1856,7 @@ function HolidayModal({year,mi,holidays,setHolidays,onClose,closingMonth}){
           ))}
           {sugg.length>0&&(
             <div style={{marginBottom:10}}>
-              <div style={{fontSize:11,color:"#94a3b8",textTransform:"uppercase",letterSpacing:"0.5px",marginBottom:6}}>Quick Add</div>
+              <div style={{fontSize:11,color:"#6E9ECC",textTransform:"uppercase",letterSpacing:"0.5px",marginBottom:6}}>Quick Add</div>
               <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>{sugg.map((s,i)=><button key={i} style={S.cancelBtn} onClick={()=>setList(p=>[...p,s].sort((a,b)=>a.day-b.day))}>+ {s.name} ({ord(s.day)})</button>)}</div>
             </div>
           )}
@@ -1884,8 +1884,8 @@ function YearPickModal({year,mi,onSelect,onClose}){
       <div style={{...S.modal,maxWidth:380}}>
         <div style={S.mHdr}><div style={{fontSize:16,fontWeight:700}}>Jump to Closing Month</div><button style={S.xBtn} onClick={onClose}>✕</button></div>
         <div style={S.mBody}>
-          <FRow label="Year"><div style={{display:"flex",gap:6,flexWrap:"wrap"}}>{ys.map(y=><button key={y} style={{padding:"6px 12px",borderRadius:6,border:"1px solid #e2e8f0",background:sy===y?"#3b82f6":"#f8fafc",color:sy===y?"#fff":"#374151",cursor:"pointer",fontWeight:sy===y?700:400}} onClick={()=>setSy(y)}>{y}</button>)}</div></FRow>
-          <FRow label="Closing Month"><div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:6}}>{MONTHS.map((m,i)=><button key={i} style={{padding:"6px 4px",borderRadius:6,border:"1px solid #e2e8f0",background:sm===i?"#3b82f6":"#f8fafc",color:sm===i?"#fff":"#374151",cursor:"pointer",fontSize:12,fontWeight:sm===i?700:400}} onClick={()=>setSm(i)}>{m.slice(0,3)}</button>)}</div></FRow>
+          <FRow label="Year"><div style={{display:"flex",gap:6,flexWrap:"wrap"}}>{ys.map(y=><button key={y} style={{padding:"6px 12px",borderRadius:6,border:"1px solid #D0E1F2",background:sy===y?"#355982":"#F3F8FD",color:sy===y?"#fff":"#223A5E",cursor:"pointer",fontWeight:sy===y?700:400}} onClick={()=>setSy(y)}>{y}</button>)}</div></FRow>
+          <FRow label="Closing Month"><div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:6}}>{MONTHS.map((m,i)=><button key={i} style={{padding:"6px 4px",borderRadius:6,border:"1px solid #D0E1F2",background:sm===i?"#355982":"#F3F8FD",color:sm===i?"#fff":"#223A5E",cursor:"pointer",fontSize:12,fontWeight:sm===i?700:400}} onClick={()=>setSm(i)}>{m.slice(0,3)}</button>)}</div></FRow>
         </div>
         <div style={S.mFtr}>
           <button style={S.cancelBtn} onClick={onClose}>Cancel</button>
@@ -1897,34 +1897,34 @@ function YearPickModal({year,mi,onSelect,onClose}){
 }
 
 // ── SHARED ────────────────────────────────────────────────────────────────────
-function SCard({title,sub,children}){return(<div style={{background:"#fff",borderRadius:12,padding:"20px 22px",boxShadow:"0 1px 4px rgba(0,0,0,.06)"}}><div style={{fontSize:15,fontWeight:700,marginBottom:sub?4:14}}>{title}</div>{sub&&<div style={{fontSize:13,color:"#64748b",marginBottom:14}}>{sub}</div>}{children}</div>);}
-function FRow({label,children}){return(<div style={{display:"flex",flexDirection:"column",gap:6}}><label style={{fontSize:11,fontWeight:700,color:"#374151",textTransform:"uppercase",letterSpacing:"0.5px"}}>{label}</label>{children}</div>);}
-function StatusBtns({value,onChange}){const opts=[["DONE","✓ Done","#dcfce7","#166534"],["PENDING","⏳ Pending","#fef9c3","#854d0e"],["N/A","N/A","#f1f5f9","#64748b"],["","—","#f8fafc","#374151"]];return(<div style={{display:"flex",gap:8,flexWrap:"wrap"}}>{opts.map(([v,l,bg,col])=><button key={v} style={{padding:"6px 16px",borderRadius:6,border:`1px solid ${value===v?"#3b82f6":"#e2e8f0"}`,background:value===v?"#3b82f6":bg,color:value===v?"#fff":col,cursor:"pointer",fontSize:13,fontWeight:500}} onClick={()=>onChange(v)}>{l}</button>)}</div>);}
+function SCard({title,sub,children}){return(<div style={{background:"#fff",borderRadius:12,padding:"20px 22px",boxShadow:"0 1px 4px rgba(0,0,0,.06)"}}><div style={{fontSize:15,fontWeight:700,marginBottom:sub?4:14}}>{title}</div>{sub&&<div style={{fontSize:13,color:"#4D79A8",marginBottom:14}}>{sub}</div>}{children}</div>);}
+function FRow({label,children}){return(<div style={{display:"flex",flexDirection:"column",gap:6}}><label style={{fontSize:11,fontWeight:700,color:"#223A5E",textTransform:"uppercase",letterSpacing:"0.5px"}}>{label}</label>{children}</div>);}
+function StatusBtns({value,onChange}){const opts=[["DONE","✓ Done","#dcfce7","#166534"],["PENDING","⏳ Pending","#fef9c3","#854d0e"],["N/A","N/A","#F3F8FD","#4D79A8"],["","—","#F3F8FD","#223A5E"]];return(<div style={{display:"flex",gap:8,flexWrap:"wrap"}}>{opts.map(([v,l,bg,col])=><button key={v} style={{padding:"6px 16px",borderRadius:6,border:`1px solid ${value===v?"#355982":"#D0E1F2"}`,background:value===v?"#355982":bg,color:value===v?"#fff":col,cursor:"pointer",fontSize:13,fontWeight:500}} onClick={()=>onChange(v)}>{l}</button>)}</div>);}
 function Overlay({children,onClose,onBackdropClick}){return(<div style={{position:"fixed",inset:0,background:"rgba(0,0,0,.5)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:300,padding:16}} onClick={onBackdropClick||onClose}><div onClick={e=>e.stopPropagation()}>{children}</div></div>);}
 
 const S={
-  hdr:      {background:"#0f172a",color:"#f8fafc",display:"flex",alignItems:"center",padding:"0 20px",height:60,gap:16,position:"sticky",top:0,zIndex:100,boxShadow:"0 2px 12px rgba(0,0,0,.3)",flexWrap:"wrap"},
-  navBtn:   {padding:"5px 14px",borderRadius:6,border:"none",background:"transparent",color:"#94a3b8",cursor:"pointer",fontSize:13,fontWeight:500},
-  navOn:    {background:"#3b82f6",color:"#fff"},
-  arrBtn:   {background:"#1e293b",border:"none",color:"#94a3b8",width:30,height:30,borderRadius:6,cursor:"pointer",fontSize:18,lineHeight:"1",display:"flex",alignItems:"center",justifyContent:"center"},
-  monBtn:   {fontWeight:700,fontSize:14,minWidth:130,textAlign:"center",background:"#1e293b",border:"none",color:"#f8fafc",cursor:"pointer",padding:"5px 10px",borderRadius:6,display:"block"},
+  hdr:      {background:"#223A5E",color:"#F3F8FD",display:"flex",alignItems:"center",padding:"0 20px",height:60,gap:16,position:"sticky",top:0,zIndex:100,boxShadow:"0 2px 12px rgba(0,0,0,.3)",flexWrap:"wrap"},
+  navBtn:   {padding:"5px 14px",borderRadius:6,border:"none",background:"transparent",color:"#6E9ECC",cursor:"pointer",fontSize:13,fontWeight:500},
+  navOn:    {background:"#355982",color:"#fff"},
+  arrBtn:   {background:"#355982",border:"none",color:"#6E9ECC",width:30,height:30,borderRadius:6,cursor:"pointer",fontSize:18,lineHeight:"1",display:"flex",alignItems:"center",justifyContent:"center"},
+  monBtn:   {fontWeight:700,fontSize:14,minWidth:130,textAlign:"center",background:"#355982",border:"none",color:"#F3F8FD",cursor:"pointer",padding:"5px 10px",borderRadius:6,display:"block"},
   holPill:  {padding:"4px 12px",borderRadius:20,background:"#fef9c3",color:"#92400e",border:"1px solid #fde68a",fontSize:12,fontWeight:600,cursor:"pointer"},
-  expBtn:   {padding:"5px 12px",borderRadius:6,border:"1px solid #334155",background:"transparent",color:"#94a3b8",fontSize:12,cursor:"pointer"},
-  statsBar: {background:"#fff",borderBottom:"1px solid #e2e8f0",padding:"10px 20px",display:"flex",alignItems:"center",gap:20,flexWrap:"wrap"},
-  sel:      {padding:"6px 10px",borderRadius:6,border:"1px solid #e2e8f0",background:"#f8fafc",fontSize:13,color:"#1e293b",cursor:"pointer"},
-  addBtn:   {padding:"6px 14px",borderRadius:6,border:"none",background:"#3b82f6",color:"#fff",fontSize:13,fontWeight:600,cursor:"pointer"},
+  expBtn:   {padding:"5px 12px",borderRadius:6,border:"1px solid #355982",background:"transparent",color:"#6E9ECC",fontSize:12,cursor:"pointer"},
+  statsBar: {background:"#fff",borderBottom:"1px solid #D0E1F2",padding:"10px 20px",display:"flex",alignItems:"center",gap:20,flexWrap:"wrap"},
+  sel:      {padding:"6px 10px",borderRadius:6,border:"1px solid #D0E1F2",background:"#F3F8FD",fontSize:13,color:"#355982",cursor:"pointer"},
+  addBtn:   {padding:"6px 14px",borderRadius:6,border:"none",background:"#355982",color:"#fff",fontSize:13,fontWeight:600,cursor:"pointer"},
   holBtn:   {padding:"6px 14px",borderRadius:6,border:"1px solid #fde68a",background:"#fef9c3",color:"#92400e",fontSize:13,fontWeight:600,cursor:"pointer"},
-  smBtn:    {padding:"4px 10px",borderRadius:6,border:"1px solid #e2e8f0",background:"#fff",fontSize:12,cursor:"pointer",color:"#3b82f6",fontWeight:600},
-  iconBtn:  {padding:"3px 6px",borderRadius:5,border:"1px solid #e2e8f0",background:"#fff",fontSize:11,cursor:"pointer",color:"#64748b"},
-  saveBtn:  {padding:"7px 18px",borderRadius:8,border:"none",background:"#3b82f6",color:"#fff",cursor:"pointer",fontSize:14,fontWeight:600},
-  cancelBtn:{padding:"7px 18px",borderRadius:8,border:"1px solid #e2e8f0",background:"#fff",cursor:"pointer",fontSize:14,color:"#64748b"},
-  inp:      {padding:"8px 12px",borderRadius:6,border:"1px solid #e2e8f0",fontSize:14,color:"#0f172a",width:"100%"},
+  smBtn:    {padding:"4px 10px",borderRadius:6,border:"1px solid #D0E1F2",background:"#fff",fontSize:12,cursor:"pointer",color:"#355982",fontWeight:600},
+  iconBtn:  {padding:"3px 6px",borderRadius:5,border:"1px solid #D0E1F2",background:"#fff",fontSize:11,cursor:"pointer",color:"#4D79A8"},
+  saveBtn:  {padding:"7px 18px",borderRadius:8,border:"none",background:"#355982",color:"#fff",cursor:"pointer",fontSize:14,fontWeight:600},
+  cancelBtn:{padding:"7px 18px",borderRadius:8,border:"1px solid #D0E1F2",background:"#fff",cursor:"pointer",fontSize:14,color:"#4D79A8"},
+  inp:      {padding:"8px 12px",borderRadius:6,border:"1px solid #D0E1F2",fontSize:14,color:"#223A5E",width:"100%"},
   modal:    {background:"#fff",borderRadius:16,width:"min(580px,95vw)",boxShadow:"0 24px 60px rgba(0,0,0,.25)",overflow:"hidden",maxHeight:"92vh",overflowY:"auto"},
-  mHdr:     {padding:"20px 22px 14px",borderBottom:"1px solid #f1f5f9",display:"flex",justifyContent:"space-between",alignItems:"flex-start",position:"sticky",top:0,background:"#fff",zIndex:10},
+  mHdr:     {padding:"20px 22px 14px",borderBottom:"1px solid #F3F8FD",display:"flex",justifyContent:"space-between",alignItems:"flex-start",position:"sticky",top:0,background:"#fff",zIndex:10},
   mBody:    {padding:"18px 22px",display:"flex",flexDirection:"column",gap:14},
-  mFtr:     {padding:"14px 22px",borderTop:"1px solid #f1f5f9",display:"flex",justifyContent:"flex-end",gap:10,position:"sticky",bottom:0,background:"#fff"},
-  xBtn:     {background:"#f1f5f9",border:"none",width:30,height:30,borderRadius:6,cursor:"pointer",fontSize:15,color:"#64748b",flexShrink:0},
-  dTitle:   {fontSize:13,fontWeight:700,color:"#374151",textTransform:"uppercase",letterSpacing:"0.5px",marginBottom:14},
+  mFtr:     {padding:"14px 22px",borderTop:"1px solid #F3F8FD",display:"flex",justifyContent:"flex-end",gap:10,position:"sticky",bottom:0,background:"#fff"},
+  xBtn:     {background:"#F3F8FD",border:"none",width:30,height:30,borderRadius:6,cursor:"pointer",fontSize:15,color:"#4D79A8",flexShrink:0},
+  dTitle:   {fontSize:13,fontWeight:700,color:"#223A5E",textTransform:"uppercase",letterSpacing:"0.5px",marginBottom:14},
 };
 
 ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
